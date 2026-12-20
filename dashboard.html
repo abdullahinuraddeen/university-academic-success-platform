@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UASP Student Dashboard</title>
+<style>
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f1f7f3;
+  color:#20352a;
+}
+header {
+  background:#126b46;
+  color:white;
+  padding:22px;
+  text-align:center;
+}
+main {
+  max-width:850px;
+  margin:20px auto;
+  padding:15px;
+}
+.profile {
+  background:white;
+  padding:20px;
+  border-radius:12px;
+  margin-bottom:20px;
+}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  gap:14px;
+}
+.card {
+  background:white;
+  padding:20px;
+  border-radius:12px;
+  text-align:center;
+  box-shadow:0 2px 8px #0001;
+}
+.card a {
+  color:#126b46;
+  font-weight:bold;
+  text-decoration:none;
+}
+footer {
+  text-align:center;
+  padding:20px;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h2>UASP</h2>
+<p>Student Academic Dashboard</p>
+</header>
+
+<main>
+
+<section class="profile">
+<h2>Welcome, Student!</h2>
+<p>University: Not yet connected</p>
+<p>Faculty: Not yet connected</p>
+<p>Department: Not yet connected</p>
+<p>Academic Level: Not yet connected</p>
+<p>Semester: Not yet connected</p>
+</section>
+
+<h2>My Learning Centre</h2>
+
+<div class="grid">
+
+<div class="card">
+<h3>My Courses</h3>
+<a href="courses.html">Open Courses</a>
+</div>
+
+<div class="card">
+<h3>Tutorials</h3>
+<a href="courses.html">Study Tutorials</a>
+</div>
+
+<div class="card">
+<h3>Research</h3>
+<a href="courses.html">Research Materials</a>
+</div>
+
+<div class="card">
+<h3>Examinations</h3>
+<a href="exams.html">Take Examination</a>
+</div>
+
+<div class="card">
+<h3>My Results</h3>
+<a href="exams.html">View Results</a>
+</div>
+
+<div class="card">
+<h3>Certificates</h3>
+<a href="certificates.html">My Certificates</a>
+</div>
+
+</div>
+</main>
+
+<footer>
+Administrator: Abdullahi Nuraddeen
+<br>University Academic Success Platform
+</footer>
+
+</body>
+</html>
