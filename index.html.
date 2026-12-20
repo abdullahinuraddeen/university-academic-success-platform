@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>University Academic Success Platform</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f7f3;
+  color: #172c25;
+}
+header {
+  background: #126b46;
+  color: white;
+  padding: 22px 15px;
+  text-align: center;
+}
+header h2 { margin: 5px; }
+.container {
+  background: white;
+  max-width: 520px;
+  margin: 25px auto;
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 3px 18px #0001;
+}
+h2 { color: #126b46; }
+p { color: #65736b; }
+label {
+  display: block;
+  margin: 15px 0 7px;
+  font-weight: bold;
+}
+input, select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #d4dfd8;
+  border-radius: 8px;
+  font-size: 15px;
+  background: white;
+}
+button {
+  width: 100%;
+  padding: 15px;
+  margin-top: 18px;
+  border: none;
+  border-radius: 8px;
+  background: #167b50;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+}
+.google {
+  background: white;
+  color: #222;
+  border: 1px solid #ccc;
+}
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #68756e;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>UASP</h2>
+<p style="color:white">
+University Academic Success Platform
+</p>
+</header>
+
+<div class="container">
+
+<h2>Student Registration</h2>
+<p>Create your university learning account.</p>
+
+<form id="registration">
+
+<label>Full Name</label>
+<input type="text" placeholder="Enter your full name" required>
+
+<label>Gmail Address</label>
+<input type="email" placeholder="Enter your Gmail address" required>
+
+<label>University Name</label>
+<input type="text" placeholder="Enter your university" required>
+
+<label>Faculty</label>
+<input type="text" placeholder="Enter your faculty" required>
+
+<label>Department</label>
+<input type="text" placeholder="Enter your department" required>
+
+<label>Registration Number</label>
+<input type="text" placeholder="University registration number" required>
+
+<label>Academic Level</label>
+<select required>
+<option value="">Select level</option>
+<option>100 Level</option>
+<option>200 Level</option>
+<option>300 Level</option>
+<option>400 Level</option>
+<option>500 Level</option>
+<option>600 Level</option>
+</select>
+
+<label>Semester</label>
+<select required>
+<option value="">Select semester</option>
+<option>First Semester</option>
+<option>Second Semester</option>
+</select>
+
+<label>Academic Session</label>
+<select required>
+<option value="">Select session</option>
+<option>2026/2027</option>
+<option>2027/2028</option>
+<option>2028/2029</option>
+</select>
+
+<button type="submit">Continue Registration</button>
+
+</form>
+
+</div>
+
+<footer>
+Administrator: Abdullahi Nuraddeen
+<br><br>
+University Academic Success Platform
+</footer>
+
+<script>
+document.getElementById("registration")
+.addEventListener("submit", function(e) {
+  e.preventDefault();
+  alert("Registration form design completed. Next stage: secure Gmail authentication and student database.");
+});
+</script>
+
+</body>
+</html>
