@@ -4,112 +4,118 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UASP Student Dashboard</title>
+<title>UASP Student Portal</title>
 <style>
-body {
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:#f1f7f3;
-  color:#20352a;
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f1f7f3;
+ color:#26382d;
 }
-header {
-  background:#126b46;
-  color:white;
-  padding:22px;
-  text-align:center;
+header{
+ background:#126b46;
+ color:white;
+ padding:25px;
+ text-align:center;
 }
-main {
-  max-width:850px;
-  margin:20px auto;
-  padding:15px;
+main{
+ max-width:950px;
+ margin:auto;
+ padding:20px;
 }
-.profile {
-  background:white;
-  padding:20px;
-  border-radius:12px;
-  margin-bottom:20px;
+.welcome,.card{
+ background:white;
+ padding:20px;
+ border-radius:12px;
+ margin-bottom:18px;
+ box-shadow:0 2px 8px #0001;
 }
-.grid {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
-  gap:14px;
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+ gap:15px;
 }
-.card {
-  background:white;
-  padding:20px;
-  border-radius:12px;
-  text-align:center;
-  box-shadow:0 2px 8px #0001;
+.card{
+ text-align:center;
 }
-.card a {
-  color:#126b46;
-  font-weight:bold;
-  text-decoration:none;
+.card a{
+ display:block;
+ background:#167b50;
+ color:white;
+ padding:12px;
+ border-radius:7px;
+ text-decoration:none;
+ margin-top:12px;
 }
-footer {
-  text-align:center;
-  padding:20px;
+h2{color:#126b46}
+footer{
+ text-align:center;
+ padding:25px;
 }
 </style>
 </head>
 <body>
 
 <header>
-<h2>UASP</h2>
-<p>Student Academic Dashboard</p>
+<h1>UASP STUDENT PORTAL</h1>
+<p>University Academic Success Platform</p>
 </header>
 
 <main>
 
-<section class="profile">
-<h2>Welcome, Student!</h2>
-<p>University: Not yet connected</p>
-<p>Faculty: Not yet connected</p>
-<p>Department: Not yet connected</p>
-<p>Academic Level: Not yet connected</p>
-<p>Semester: Not yet connected</p>
-</section>
+<div class="welcome">
+<h2>Welcome to Your Academic Portal</h2>
+<p>Access your university learning and research centre.</p>
+<p>Administrator: Abdullahi Nuraddeen</p>
+</div>
 
-<h2>My Learning Centre</h2>
+<h2>Academic Services</h2>
 
 <div class="grid">
 
 <div class="card">
-<h3>My Courses</h3>
-<a href="courses.html">Open Courses</a>
+<h3>Registration</h3>
+<a href="index.html">Open</a>
 </div>
 
 <div class="card">
-<h3>Tutorials</h3>
-<a href="courses.html">Study Tutorials</a>
+<h3>Courses</h3>
+<a href="courses.html">Open</a>
 </div>
 
 <div class="card">
-<h3>Research</h3>
-<a href="courses.html">Research Materials</a>
+<h3>Research PDFs</h3>
+<a href="research.html">Open</a>
 </div>
 
 <div class="card">
 <h3>Examinations</h3>
-<a href="exams.html">Take Examination</a>
-</div>
-
-<div class="card">
-<h3>My Results</h3>
-<a href="exams.html">View Results</a>
+<a href="exams.html">Open</a>
 </div>
 
 <div class="card">
 <h3>Certificates</h3>
-<a href="certificates.html">My Certificates</a>
+<a href="certificates.html">Open</a>
+</div>
+
+<div class="card">
+<h3>Semester</h3>
+<a href="semester.html">Open</a>
+</div>
+
+<div class="card">
+<h3>Administration</h3>
+<a href="admin.html">Admin Centre</a>
 </div>
 
 </div>
+
 </main>
 
 <footer>
-Administrator: Abdullahi Nuraddeen
-<br>University Academic Success Platform
+University Academic Success Platform
+<br>Abdullahi Nuraddeen
 </footer>
 
 </body>
