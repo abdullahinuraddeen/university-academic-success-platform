@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UASP Examination Centre</title>
+<style>
+body {
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f1f7f3;
+ color:#20352a;
+}
+header {
+ background:#126b46;
+ color:white;
+ padding:22px;
+ text-align:center;
+}
+main {
+ max-width:750px;
+ margin:20px auto;
+ padding:15px;
+}
+.card {
+ background:white;
+ padding:20px;
+ margin-bottom:18px;
+ border-radius:12px;
+ box-shadow:0 2px 8px #0001;
+}
+label {
+ display:block;
+ margin:12px 0;
+}
+button {
+ background:#167b50;
+ color:white;
+ padding:14px 20px;
+ border:0;
+ border-radius:8px;
+ font-size:16px;
+}
+#result {
+ margin-top:20px;
+ font-weight:bold;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>UASP EXAMINATION CENTRE</h1>
+<p>University Academic Success Platform</p>
+</header>
+
+<main>
+
+<div class="card">
+<h2>Examination Information</h2>
+
+<label>Course</label>
+<select id="course">
+<option>Introduction to Physics</option>
+<option>Mathematics</option>
+<option>Chemistry</option>
+<option>Biology</option>
+</select>
+
+<p>Examination type: Objective</p>
+<p>Number of questions: 5</p>
+<p>Pass mark: 60%</p>
+</div>
+
+<form id="exam">
+
+<div class="card">
+<h3>Question 1</h3>
+<p>What is the SI unit of force?</p>
+<label><input type="radio" name="q1" value="a"> Joule</label>
+<label><input type="radio" name="q1" value="b"> Newton</label>
+<label><input type="radio" name="q1" value="c"> Watt</label>
+</div>
+
+<div class="card">
+<h3>Question 2</h3>
+<p>What is the SI unit of energy?</p>
+<label><input type="radio" name="q2" value="a"> Joule</label>
+<label><input type="radio" name="q2" value="b"> Newton</label>
+<label><input type="radio" name="q2" value="c"> Metre</label>
+</div>
+
+<div class="card">
+<h3>Question 3</h3>
+<p>Which instrument measures electric current?</p>
+<label><input type="radio" name="q3" value="a"> Voltmeter</label>
+<label><input type="radio" name="q3" value="b"> Thermometer</label>
+<label><input type="radio" name="q3" value="c"> Ammeter</label>
+</div>
+
+<div class="card">
+<h3>Question 4</h3>
+<p>What is the approximate speed of light in vacuum?</p>
+<label><input type="radio" name="q4" value="a"> 3 × 10⁸ m/s</label>
+<label><input type="radio" name="q4" value="b"> 300 m/s</label>
+<label><input type="radio" name="q4" value="c"> 3 × 10⁴ m/s</label>
+</div>
+
+<div class="card">
+<h3>Question 5</h3>
+<p>Which quantity is measured in kilograms?</p>
+<label><input type="radio" name="q5" value="a"> Time</label>
+<label><input type="radio" name="q5" value="b"> Mass</label>
+<label><input type="radio" name="q5" value="c"> Distance</label>
+</div>
+
+<button type="submit">Submit Examination</button>
+
+</form>
+
+<div class="card" id="result"></div>
+
+</main>
+
+<script>
+document.getElementById("exam")
+.addEventListener("submit", function(e) {
+ e.preventDefault();
+
+ const answers = {
+  q1:"b",
+  q2:"a",
+  q3:"c",
+  q4:"a",
+  q5:"b"
+ };
+
+ let score = 0;
+
+ for (let q in answers) {
+  let selected =
+  document.querySelector('input[name="'+q+'"]:checked');
+
+  if (selected && selected.value === answers[q]) {
+   score++;
+  }
+ }
+
+ let percentage = score / 5 * 100;
+
+ document.getElementById("result").innerHTML =
+ "<h2>Examination Result</h2>" +
+ "Score: " + score + "/5<br>" +
+ "Percentage: " + percentage + "%<br>" +
+ "Status: " +
+ (percentage >= 60 ? "PASS" : "NOT PASSED");
+
+});
+</script>
+
+</body>
+</html>
