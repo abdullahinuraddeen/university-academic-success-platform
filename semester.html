@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UASP Semester Management</title>
+<style>
+body {
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f1f7f3;
+ color:#26382d;
+}
+header {
+ background:#126b46;
+ color:white;
+ padding:22px;
+ text-align:center;
+}
+main {
+ max-width:800px;
+ margin:auto;
+ padding:20px;
+}
+.card {
+ background:white;
+ padding:20px;
+ border-radius:12px;
+ margin:15px 0;
+}
+label {
+ display:block;
+ margin-top:15px;
+ font-weight:bold;
+}
+select {
+ width:100%;
+ padding:13px;
+ margin-top:8px;
+ border:1px solid #ccc;
+ border-radius:7px;
+}
+button {
+ background:#167b50;
+ color:white;
+ padding:14px 20px;
+ border:0;
+ border-radius:8px;
+ margin-top:18px;
+}
+#result {
+ margin-top:20px;
+ font-weight:bold;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>UASP ACADEMIC MANAGEMENT</h1>
+<p>Semester and Academic Session Centre</p>
+</header>
+
+<main>
+
+<div class="card">
+<h2>Academic Information</h2>
+
+<label>Academic Session</label>
+<select id="session">
+<option>2026/2027</option>
+<option>2027/2028</option>
+<option>2028/2029</option>
+<option>2029/2030</option>
+</select>
+
+<label>Academic Level</label>
+<select id="level">
+<option>100 Level</option>
+<option>200 Level</option>
+<option>300 Level</option>
+<option>400 Level</option>
+<option>500 Level</option>
+<option>600 Level</option>
+</select>
+
+<label>Semester</label>
+<select id="semester">
+<option>First Semester</option>
+<option>Second Semester</option>
+</select>
+
+<button onclick="showAcademic()">View Academic Information</button>
+
+<div id="result"></div>
+</div>
+
+<div class="card">
+<h2>Academic Activities</h2>
+<ul>
+<li>Course registration</li>
+<li>Course tutorials</li>
+<li>Assignments</li>
+<li>Semester examinations</li>
+<li>Examination results</li>
+<li>Academic progress reports</li>
+<li>Certificates of achievement</li>
+</ul>
+</div>
+
+</main>
+
+<script>
+function showAcademic() {
+ let session = document.getElementById("session").value;
+ let level = document.getElementById("level").value;
+ let semester = document.getElementById("semester").value;
+
+ document.getElementById("result").innerHTML =
+ "<h3>Selected Academic Information</h3>" +
+ "Session: " + session + "<br>" +
+ "Level: " + level + "<br>" +
+ "Semester: " + semester;
+}
+</script>
+
+</body>
+</html>
