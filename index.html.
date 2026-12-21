@@ -4,40 +4,47 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>University Academic Success Platform</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
+
 body {
   margin: 0;
   font-family: Arial, sans-serif;
   background: #f1f7f3;
   color: #172c25;
 }
+
 header {
   background: #126b46;
   color: white;
   padding: 22px 15px;
   text-align: center;
 }
+
 header h2 { margin: 5px; }
+
 .container {
   background: white;
-  max-width: 520px;
+  max-width: 550px;
   margin: 25px auto;
   padding: 25px;
   border-radius: 15px;
   box-shadow: 0 3px 18px #0001;
 }
+
 h2 { color: #126b46; }
+
 p { color: #65736b; }
+
 label {
   display: block;
   margin: 15px 0 7px;
   font-weight: bold;
 }
+
 input, select {
   width: 100%;
   padding: 13px;
@@ -46,6 +53,7 @@ input, select {
   font-size: 15px;
   background: white;
 }
+
 button {
   width: 100%;
   padding: 15px;
@@ -56,12 +64,25 @@ button {
   color: white;
   font-size: 16px;
   font-weight: bold;
+  cursor: pointer;
 }
+
 .google {
   background: white;
   color: #222;
   border: 1px solid #ccc;
 }
+
+.logout {
+  background: #9c3030;
+}
+
+#message {
+  margin-top: 15px;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
 footer {
   text-align: center;
   padding: 20px;
@@ -81,58 +102,78 @@ University Academic Success Platform
 
 <div class="container">
 
+<section id="loginSection">
+<h2>Student Login</h2>
+<p>Sign in using your Google account.</p>
+
+<button type="button" class="google" id="googleLogin">
+Continue with Google
+</button>
+</section>
+
+<section id="profileSection" hidden>
+
 <h2>Student Registration</h2>
-<p>Create your university learning account.</p>
+<p>Complete your university information.</p>
 
 <form id="registration">
 
 <label>Full Name</label>
-<input type="text" placeholder="Enter your full name" required>
+<input id="fullName" type="text" required>
 
 <label>Gmail Address</label>
-<input type="email" placeholder="Enter your Gmail address" required>
+<input id="email" type="email" readonly>
 
 <label>University Name</label>
-<input type="text" placeholder="Enter your university" required>
+<input id="university" type="text" required>
 
 <label>Faculty</label>
-<input type="text" placeholder="Enter your faculty" required>
+<input id="faculty" type="text" required>
 
 <label>Department</label>
-<input type="text" placeholder="Enter your department" required>
+<input id="department" type="text" required>
 
 <label>Registration Number</label>
-<input type="text" placeholder="University registration number" required>
+<input id="registrationNumber" type="text" required>
 
 <label>Academic Level</label>
-<select required>
+<select id="level" required>
 <option value="">Select level</option>
-<option>100 Level</option>
-<option>200 Level</option>
-<option>300 Level</option>
-<option>400 Level</option>
-<option>500 Level</option>
-<option>600 Level</option>
+<option value="100">100 Level</option>
+<option value="200">200 Level</option>
+<option value="300">300 Level</option>
+<option value="400">400 Level</option>
+<option value="500">500 Level</option>
+<option value="600">600 Level</option>
 </select>
 
 <label>Semester</label>
-<select required>
+<select id="semester" required>
 <option value="">Select semester</option>
 <option>First Semester</option>
 <option>Second Semester</option>
 </select>
 
 <label>Academic Session</label>
-<select required>
+<select id="academicSession" required>
 <option value="">Select session</option>
 <option>2026/2027</option>
 <option>2027/2028</option>
 <option>2028/2029</option>
+<option>2029/2030</option>
 </select>
 
-<button type="submit">Continue Registration</button>
+<button type="submit">Save Student Registration</button>
 
 </form>
+
+<button type="button" class="logout" id="logout">
+Sign Out
+</button>
+
+</section>
+
+<p id="message" role="status"></p>
 
 </div>
 
@@ -142,12 +183,192 @@ Administrator: Abdullahi Nuraddeen
 University Academic Success Platform
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-document.getElementById("registration")
-.addEventListener("submit", function(e) {
-  e.preventDefault();
-  alert("Registration form design completed. Next stage: secure Gmail authentication and student database.");
+const SUPABASE_URL =
+"https://fkmwwpryycgialhcsbiz.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY =
+"sb_publishable_PXB-BsfEtjPUNdrq3Tkerg_UJsbRnz5";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+const loginSection =
+document.getElementById("loginSection");
+
+const profileSection =
+document.getElementById("profileSection");
+
+const message =
+document.getElementById("message");
+
+function showMessage(text, error = false) {
+  message.textContent = text;
+  message.style.color = error ? "#b00020" : "#126b46";
+}
+
+async function loadApplication() {
+
+  const { data, error } = await db.auth.getSession();
+
+  if (error) {
+    showMessage(error.message, true);
+    return;
+  }
+
+  const session = data.session;
+
+  if (!session) {
+    loginSection.hidden = false;
+    profileSection.hidden = true;
+    return;
+  }
+
+  loginSection.hidden = true;
+  profileSection.hidden = false;
+
+  const user = session.user;
+
+  document.getElementById("email").value =
+    user.email || "";
+
+  document.getElementById("fullName").value =
+    user.user_metadata.full_name ||
+    user.user_metadata.name || "";
+
+  showMessage("Google sign-in successful.");
+
+  const { data: student, error: profileError } =
+    await db
+      .from("Student")
+      .select("*")
+      .eq("auth_user_id", user.id)
+      .maybeSingle();
+
+  if (profileError) {
+    showMessage(
+      "Could not load student profile: " + profileError.message,
+      true
+    );
+    return;
+  }
+
+  if (student) {
+    document.getElementById("fullName").value =
+      student.Name || "";
+
+    document.getElementById("university").value =
+      student.university || "";
+
+    document.getElementById("faculty").value =
+      student.faculty || "";
+
+    document.getElementById("department").value =
+      student.department || "";
+
+    document.getElementById("registrationNumber").value =
+      student.registration_number || "";
+
+    document.getElementById("level").value =
+      student.level || "";
+
+    document.getElementById("semester").value =
+      student.semester || "";
+
+    document.getElementById("academicSession").value =
+      student.academic_session || "";
+
+    showMessage("Your student profile is available.");
+  }
+}
+
+document.getElementById("googleLogin")
+.addEventListener("click", async function() {
+
+  showMessage("Connecting to Google...");
+
+  const { error } = await db.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: window.location.origin +
+        window.location.pathname
+    }
+  });
+
+  if (error) {
+    showMessage(error.message, true);
+  }
 });
+
+document.getElementById("registration")
+.addEventListener("submit", async function(event) {
+
+  event.preventDefault();
+
+  showMessage("Saving student registration...");
+
+  const { data: userData, error: userError } =
+    await db.auth.getUser();
+
+  if (userError || !userData.user) {
+    showMessage("Please sign in with Google first.", true);
+    return;
+  }
+
+  const user = userData.user;
+
+  const studentRecord = {
+    auth_user_id: user.id,
+    "Name": document.getElementById("fullName").value.trim(),
+    email: user.email,
+    university: document.getElementById("university").value.trim(),
+    faculty: document.getElementById("faculty").value.trim(),
+    department: document.getElementById("department").value.trim(),
+    registration_number:
+      document.getElementById("registrationNumber").value.trim(),
+    level: Number(document.getElementById("level").value),
+    semester: document.getElementById("semester").value,
+    academic_session:
+      document.getElementById("academicSession").value
+  };
+
+  const { error } = await db
+    .from("Student")
+    .upsert(studentRecord, {
+      onConflict: "auth_user_id"
+    });
+
+  if (error) {
+    showMessage(
+      "Registration failed: " + error.message,
+      true
+    );
+    return;
+  }
+
+  showMessage(
+    "Student registration saved successfully!"
+  );
+});
+
+document.getElementById("logout")
+.addEventListener("click", async function() {
+
+  const { error } = await db.auth.signOut();
+
+  if (error) {
+    showMessage(error.message, true);
+    return;
+  }
+
+  window.location.reload();
+});
+
+loadApplication();
 </script>
 
 </body>
