@@ -2,138 +2,114 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>University Academic Success Platform</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<title>University Academic Success Platform</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f1f5f9;
-      color: #172033;
-    }
+<style>
+* { box-sizing: border-box; }
 
-    header {
-      background: #123c69;
-      color: white;
-      padding: 22px 15px;
-      text-align: center;
-    }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  color: #172033;
+}
 
-    header h1 {
-      margin: 0 0 8px;
-      font-size: 23px;
-    }
+header {
+  background: #123c69;
+  color: white;
+  padding: 25px 15px;
+  text-align: center;
+}
 
-    header p {
-      margin: 0;
-    }
+main {
+  max-width: 760px;
+  margin: 25px auto;
+  padding: 15px;
+}
 
-    main {
-      max-width: 760px;
-      margin: 25px auto;
-      padding: 15px;
-    }
+.card {
+  background: white;
+  padding: 22px;
+  margin-bottom: 18px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px #00000012;
+}
 
-    .card {
-      background: white;
-      padding: 22px;
-      margin-bottom: 18px;
-      border-radius: 12px;
-      box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-    }
+h2 { color: #123c69; }
 
-    h2 {
-      color: #123c69;
-      margin-top: 0;
-    }
+label {
+  display: block;
+  margin-top: 13px;
+  font-weight: bold;
+}
 
-    label {
-      display: block;
-      margin-top: 13px;
-      font-weight: bold;
-    }
+input, select {
+  width: 100%;
+  padding: 12px;
+  margin-top: 6px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 15px;
+}
 
-    input, select {
-      width: 100%;
-      padding: 12px;
-      margin-top: 6px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      font-size: 15px;
-      background: white;
-    }
+button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 15px;
+  border: none;
+  border-radius: 6px;
+  background: #1264a3;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
 
-    button {
-      width: 100%;
-      padding: 13px;
-      margin-top: 15px;
-      border: none;
-      border-radius: 6px;
-      background: #1264a3;
-      color: white;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
+.google {
+  background: white;
+  color: #222;
+  border: 1px solid #bbb;
+}
 
-    button:hover {
-      background: #0b4778;
-    }
+.logout { background: #a83232; }
 
-    .google {
-      background: #ffffff;
-      color: #222;
-      border: 1px solid #bbb;
-    }
+.hidden { display: none; }
 
-    .google:hover {
-      background: #eeeeee;
-    }
+#message {
+  padding: 12px;
+  border-radius: 6px;
+  margin-bottom: 15px;
+  display: none;
+}
 
-    .logout {
-      background: #a83232;
-    }
+.success {
+  display: block !important;
+  background: #dcfce7;
+  color: #166534;
+}
 
-    .hidden {
-      display: none;
-    }
+.error {
+  display: block !important;
+  background: #fee2e2;
+  color: #991b1b;
+}
 
-    #message {
-      padding: 12px;
-      border-radius: 6px;
-      margin-bottom: 15px;
-      display: none;
-    }
+.profile-item {
+  padding: 10px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
 
-    .success {
-      background: #dcfce7;
-      color: #166534;
-    }
-
-    .error {
-      background: #fee2e2;
-      color: #991b1b;
-    }
-
-    .profile-item {
-      padding: 9px 0;
-      border-bottom: 1px solid #e2e8f0;
-    }
-
-    footer {
-      text-align: center;
-      padding: 20px;
-      color: #64748b;
-    }
-  </style>
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #64748b;
+}
+</style>
 </head>
 
 <body>
@@ -146,433 +122,454 @@
 
 <main>
 
-  <div id="message"></div>
+<div id="message"></div>
 
-  <!-- LOGIN SECTION -->
-  <section id="loginSection" class="card">
-    <h2>Student Login</h2>
-    <p>Sign in using your Google/Gmail account.</p>
+<!-- LOGIN -->
 
-    <button class="google" id="googleLogin">
-      Continue with Google
-    </button>
-  </section>
+<section id="loginSection" class="card">
 
-  <!-- REGISTRATION SECTION -->
-  <section id="registrationSection" class="card hidden">
-    <h2>Student Registration</h2>
+<h2>Student Login</h2>
 
-    <p>Complete your academic information below.</p>
+<p>Sign in using your Google/Gmail account.</p>
 
-    <form id="studentForm">
+<button class="google" id="googleLogin">
+Continue with Google
+</button>
 
-      <label for="studentName">Full Name</label>
-      <input
-        id="studentName"
-        type="text"
-        required
-        placeholder="Enter your full name"
-      >
+</section>
 
-      <label for="studentId">Registration Number / Student ID</label>
-      <input
-        id="studentId"
-        type="text"
-        required
-        placeholder="Enter your student ID"
-      >
+<!-- REGISTRATION -->
 
-      <label for="university">University</label>
-      <input
-        id="university"
-        type="text"
-        required
-        placeholder="Enter university name"
-      >
+<section id="registrationSection" class="card hidden">
 
-      <label for="faculty">Faculty</label>
-      <input
-        id="faculty"
-        type="text"
-        required
-        placeholder="Enter faculty"
-      >
+<h2>Student Registration</h2>
 
-      <label for="department">Department</label>
-      <input
-        id="department"
-        type="text"
-        required
-        placeholder="Enter department"
-      >
+<form id="studentForm">
 
-      <label for="level">Level</label>
-      <select id="level" required>
-        <option value="">Select level</option>
-        <option value="100">100 Level</option>
-        <option value="200">200 Level</option>
-        <option value="300">300 Level</option>
-        <option value="400">400 Level</option>
-        <option value="500">500 Level</option>
-        <option value="600">600 Level</option>
-      </select>
+<label>Full Name</label>
+<input id="studentName" required placeholder="Enter full name">
 
-      <label for="semester">Semester</label>
-      <select id="semester" required>
-        <option value="">Select semester</option>
-        <option value="First Semester">First Semester</option>
-        <option value="Second Semester">Second Semester</option>
-      </select>
+<label>Student ID</label>
+<input id="studentId" required placeholder="Enter student ID">
 
-      <button type="submit" id="saveButton">
-        Save Student Registration
-      </button>
+<label>University</label>
+<input id="university" required placeholder="University name">
 
-    </form>
-  </section>
+<label>Faculty</label>
+<input id="faculty" required placeholder="Faculty">
 
-  <!-- STUDENT DASHBOARD -->
-  <section id="dashboardSection" class="card hidden">
+<label>Department</label>
+<input id="department" required placeholder="Department">
 
-    <h2>Student Dashboard</h2>
+<label>Level</label>
+<select id="level" required>
+<option value="">Select level</option>
+<option value="100">100 Level</option>
+<option value="200">200 Level</option>
+<option value="300">300 Level</option>
+<option value="400">400 Level</option>
+<option value="500">500 Level</option>
+<option value="600">600 Level</option>
+</select>
 
-    <p>Welcome to your academic platform.</p>
+<label>Semester</label>
+<select id="semester" required>
+<option value="">Select semester</option>
+<option>First Semester</option>
+<option>Second Semester</option>
+</select>
 
-    <div id="profileDetails"></div>
+<button type="submit" id="saveButton">
+Save Student Registration
+</button>
 
-    <button onclick="window.location.href='courses.html'">
-      View Courses
-    </button>
+</form>
+</section>
 
-    <button onclick="window.location.href='research.html'">
-      Research Materials
-    </button>
+<!-- DASHBOARD -->
 
-    <button onclick="window.location.href='exams.html'">
-      Examinations and Tests
-    </button>
+<section id="dashboardSection" class="card hidden">
 
-    <button onclick="window.location.href='semester.html'">
-      Semester Information
-    </button>
+<h2>Student Dashboard</h2>
 
-    <button onclick="window.location.href='certificates.html'">
-      Certificates
-    </button>
+<p>Welcome to your academic platform.</p>
 
-    <button class="logout" id="logoutButton">
-      Logout
-    </button>
+<div id="profileDetails"></div>
 
-  </section>
+<button onclick="location.href='courses.html'">
+View Courses
+</button>
+
+<button onclick="location.href='research.html'">
+Research Materials
+</button>
+
+<button onclick="location.href='exams.html'">
+Examinations and Tests
+</button>
+
+<button onclick="location.href='semester.html'">
+Semester Information
+</button>
+
+<button onclick="location.href='certificates.html'">
+Certificates
+</button>
+
+<button class="logout" id="logoutButton">
+Logout
+</button>
+
+</section>
 
 </main>
 
 <footer>
-  <p>University Academic Success Platform</p>
-  <p>Education, Learning and Academic Development</p>
+<p>University Academic Success Platform</p>
+<p>Education, Learning and Academic Development</p>
 </footer>
 
 <script>
-  // SUPABASE CONFIGURATION
 
-  const SUPABASE_URL =
-    "https://fkmwwpryycgialhcsbiz.supabase.co";
+// SUPABASE CONFIGURATION
 
-  const SUPABASE_PUBLISHABLE_KEY =
-    "sb_publishable_PXB-BsfEtjPUNdrq3Tkerg_UJsbRnz5";
+const SUPABASE_URL =
+"https://fkmwwpryycgialhcsbiz.supabase.co";
 
-  const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_PUBLISHABLE_KEY
-  );
+const SUPABASE_PUBLISHABLE_KEY =
+"sb_publishable_PXB-BsfEtjPUNdrq3Tkerg_UJsbRnz5";
 
-  // PAGE ELEMENTS
-
-  const loginSection =
-    document.getElementById("loginSection");
-
-  const registrationSection =
-    document.getElementById("registrationSection");
-
-  const dashboardSection =
-    document.getElementById("dashboardSection");
-
-  const messageBox =
-    document.getElementById("message");
-
-  let currentUser = null;
-
-  // DISPLAY MESSAGES
-
-  function showMessage(message, type = "success") {
-    messageBox.textContent = message;
-    messageBox.className = type;
-    messageBox.style.display = "block";
+const supabaseClient = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_PUBLISHABLE_KEY,
+{
+  auth: {
+    flowType: "pkce",
+    autoRefreshToken: true,
+    persistSession: true,
+    detectSessionInUrl: true
   }
+}
+);
 
-  function hideSections() {
-    loginSection.classList.add("hidden");
-    registrationSection.classList.add("hidden");
-    dashboardSection.classList.add("hidden");
-  }
+// APPLICATION ELEMENTS
 
-  // GOOGLE LOGIN
+const loginSection =
+document.getElementById("loginSection");
 
-  document.getElementById("googleLogin")
-    .addEventListener("click", async function () {
+const registrationSection =
+document.getElementById("registrationSection");
 
-      showMessage("Connecting to Google...", "success");
+const dashboardSection =
+document.getElementById("dashboardSection");
 
-      const { error } =
-        await supabaseClient.auth.signInWithOAuth({
-          provider: "google",
-          options: {
-            redirectTo:
-              window.location.origin + window.location.pathname
-          }
-        });
+const messageBox =
+document.getElementById("message");
 
-      if (error) {
-        showMessage(error.message, "error");
-      }
-    });
+let currentUser = null;
+let loadedUserId = null;
 
-  // CHECK CURRENT LOGIN
+// MESSAGE FUNCTION
 
-  async function checkLogin() {
+function showMessage(message, type = "success") {
+  messageBox.textContent = message;
+  messageBox.className = type;
+  messageBox.style.display = "block";
+}
 
-    const {
-      data: { session },
-      error
-    } = await supabaseClient.auth.getSession();
+function hideSections() {
+  loginSection.classList.add("hidden");
+  registrationSection.classList.add("hidden");
+  dashboardSection.classList.add("hidden");
+}
 
-    if (error) {
-      showMessage(error.message, "error");
-      return;
+// GOOGLE LOGIN
+
+document.getElementById("googleLogin")
+.addEventListener("click", async function() {
+
+  showMessage("Connecting to Google...", "success");
+
+  const { error } =
+  await supabaseClient.auth.signInWithOAuth({
+
+    provider: "google",
+
+    options: {
+      redirectTo:
+      "https://abdullahinuraddeen.github.io/university-academic-success-platform/"
     }
 
-    if (session && session.user) {
-      currentUser = session.user;
-      await loadStudentProfile();
-    } else {
-      hideSections();
-      loginSection.classList.remove("hidden");
-    }
+  });
+
+  if (error) {
+    showMessage(error.message, "error");
   }
 
-  // LOAD STUDENT PROFILE
+});
 
-  async function loadStudentProfile() {
+// CHECK LOGIN SESSION
 
+async function checkLogin() {
+
+  const {
+    data: { session },
+    error
+  } = await supabaseClient.auth.getSession();
+
+  if (error) {
+    showMessage(error.message, "error");
+    return;
+  }
+
+  if (session && session.user) {
+    currentUser = session.user;
+    await loadStudentProfile();
+  } else {
     hideSections();
+    loginSection.classList.remove("hidden");
+  }
+
+}
+
+// LOAD STUDENT PROFILE
+
+async function loadStudentProfile() {
+
+  if (!currentUser) return;
+
+  if (loadedUserId === currentUser.id) return;
+
+  loadedUserId = currentUser.id;
+
+  hideSections();
+
+  const { data, error } = await supabaseClient
+    .from("Student")
+    .select("*")
+    .eq("auth_user_id", currentUser.id)
+    .maybeSingle();
+
+  if (error) {
+
+    loadedUserId = null;
+
+    showMessage(
+      "Unable to load profile: " + error.message,
+      "error"
+    );
+
+    return;
+  }
+
+  if (!data) {
+
+    document.getElementById("studentName").value =
+      currentUser.user_metadata?.full_name || "";
+
+    showMessage(
+      "Welcome! Please complete your registration.",
+      "success"
+    );
+
+    registrationSection.classList.remove("hidden");
+
+    return;
+  }
+
+  displayStudentProfile(data);
+
+}
+
+// DISPLAY DASHBOARD
+
+function displayStudentProfile(student) {
+
+  hideSections();
+
+  dashboardSection.classList.remove("hidden");
+
+  const details =
+    document.getElementById("profileDetails");
+
+  details.innerHTML = "";
+
+  const fields = [
+    ["Full Name", student.Name],
+    ["Student ID", student["Student id"]],
+    ["Email", student.email],
+    ["University", student.university],
+    ["Faculty", student.faculty],
+    ["Department", student.department],
+    ["Level", student.level],
+    ["Semester", student.semester],
+    ["Scores", student.scores ?? "Not yet recorded"]
+  ];
+
+  fields.forEach(function(item) {
+
+    const div = document.createElement("div");
+    div.className = "profile-item";
+
+    const strong = document.createElement("strong");
+    strong.textContent = item[0] + ": ";
+
+    const value = document.createElement("span");
+
+    value.textContent =
+      item[1] === null ||
+      item[1] === undefined ||
+      item[1] === ""
+      ? "Not provided"
+      : String(item[1]);
+
+    div.appendChild(strong);
+    div.appendChild(value);
+
+    details.appendChild(div);
+
+  });
+
+}
+
+// SAVE REGISTRATION
+
+document.getElementById("studentForm")
+.addEventListener("submit", async function(event) {
+
+  event.preventDefault();
+
+  if (!currentUser) {
+    showMessage("Please sign in first.", "error");
+    return;
+  }
+
+  const saveButton =
+    document.getElementById("saveButton");
+
+  saveButton.disabled = true;
+  saveButton.textContent = "Saving...";
+
+  const studentData = {
+
+    auth_user_id: currentUser.id,
+
+    "Name":
+    document.getElementById("studentName").value.trim(),
+
+    "Student id":
+    document.getElementById("studentId").value.trim(),
+
+    email: currentUser.email,
+
+    university:
+    document.getElementById("university").value.trim(),
+
+    faculty:
+    document.getElementById("faculty").value.trim(),
+
+    department:
+    document.getElementById("department").value.trim(),
+
+    level:
+    Number(document.getElementById("level").value),
+
+    semester:
+    document.getElementById("semester").value
+
+  };
+
+  try {
 
     const { data, error } = await supabaseClient
       .from("Student")
-      .select("*")
-      .eq("auth_user_id", currentUser.id)
-      .maybeSingle();
+      .upsert(studentData, {
+        onConflict: "auth_user_id"
+      })
+      .select()
+      .single();
 
-    if (error) {
-      showMessage(
-        "Unable to load student profile: " + error.message,
-        "error"
-      );
-      registrationSection.classList.remove("hidden");
-      return;
-    }
+    if (error) throw error;
 
-    if (!data) {
-      document.getElementById("studentName").value =
-        currentUser.user_metadata?.full_name || "";
-
-      showMessage(
-        "Welcome. Please complete your registration.",
-        "success"
-      );
-
-      registrationSection.classList.remove("hidden");
-      return;
-    }
+    showMessage(
+      "Registration saved successfully!",
+      "success"
+    );
 
     displayStudentProfile(data);
+
+  } catch (error) {
+
+    showMessage(
+      "Registration failed: " + error.message,
+      "error"
+    );
+
+  } finally {
+
+    saveButton.disabled = false;
+    saveButton.textContent =
+      "Save Student Registration";
+
   }
 
-  // DISPLAY STUDENT DASHBOARD
+});
 
-  function displayStudentProfile(student) {
+// LOGOUT
 
-    hideSections();
+document.getElementById("logoutButton")
+.addEventListener("click", async function() {
 
-    dashboardSection.classList.remove("hidden");
+  const { error } =
+    await supabaseClient.auth.signOut();
 
-    const details = document.getElementById("profileDetails");
-
-    details.innerHTML = "";
-
-    const fields = [
-      ["Full Name", student.Name],
-      ["Student ID", student["Student id"]],
-      ["Email", student.email],
-      ["University", student.university],
-      ["Faculty", student.faculty],
-      ["Department", student.department],
-      ["Level", student.level],
-      ["Semester", student.semester],
-      ["Score", student.Score ?? "Not yet recorded"]
-    ];
-
-    fields.forEach(function(item) {
-
-      const div = document.createElement("div");
-      div.className = "profile-item";
-
-      const strong = document.createElement("strong");
-      strong.textContent = item[0] + ": ";
-
-      const value = document.createElement("span");
-      value.textContent =
-        item[1] === null || item[1] === undefined || item[1] === ""
-          ? "Not provided"
-          : String(item[1]);
-
-      div.appendChild(strong);
-      div.appendChild(value);
-      details.appendChild(div);
-
-    });
+  if (error) {
+    showMessage(error.message, "error");
+    return;
   }
 
-  // SAVE STUDENT REGISTRATION
+  currentUser = null;
+  loadedUserId = null;
 
-  document.getElementById("studentForm")
-    .addEventListener("submit", async function(event) {
+  hideSections();
+  loginSection.classList.remove("hidden");
 
-      event.preventDefault();
+  showMessage("You have logged out.", "success");
 
-      if (!currentUser) {
-        showMessage("Please sign in first.", "error");
-        return;
-      }
+});
 
-      const saveButton =
-        document.getElementById("saveButton");
+// AUTHENTICATION LISTENER
 
-      saveButton.disabled = true;
-      saveButton.textContent = "Saving...";
+supabaseClient.auth.onAuthStateChange(
+  function(event, session) {
 
-      const studentData = {
-
-        auth_user_id: currentUser.id,
-
-        "Name":
-          document.getElementById("studentName").value.trim(),
-
-        "Student id":
-          document.getElementById("studentId").value.trim(),
-
-        email:
-          currentUser.email,
-
-        university:
-          document.getElementById("university").value.trim(),
-
-        faculty:
-          document.getElementById("faculty").value.trim(),
-
-        department:
-          document.getElementById("department").value.trim(),
-
-        level:
-          Number(document.getElementById("level").value),
-
-        semester:
-          document.getElementById("semester").value
-
-      };
-
-      try {
-
-        const { data, error } = await supabaseClient
-          .from("Student")
-          .upsert(studentData, {
-            onConflict: "auth_user_id"
-          })
-          .select()
-          .single();
-
-        if (error) {
-          throw error;
-        }
-
-        showMessage(
-          "Registration saved successfully!",
-          "success"
-        );
-
-        displayStudentProfile(data);
-
-      } catch (error) {
-
-        showMessage(
-          "Registration failed: " + error.message,
-          "error"
-        );
-
-      } finally {
-
-        saveButton.disabled = false;
-        saveButton.textContent =
-          "Save Student Registration";
-
-      }
-
-    });
-
-  // LOGOUT
-
-  document.getElementById("logoutButton")
-    .addEventListener("click", async function() {
-
-      const { error } =
-        await supabaseClient.auth.signOut();
-
-      if (error) {
-        showMessage(error.message, "error");
-        return;
-      }
+    if (event === "SIGNED_OUT") {
 
       currentUser = null;
+      loadedUserId = null;
 
       hideSections();
       loginSection.classList.remove("hidden");
 
-      showMessage("You have logged out.", "success");
+    }
 
-    });
+    if (event === "SIGNED_IN" && session) {
 
-  // LISTEN FOR AUTHENTICATION CHANGES
+      currentUser = session.user;
 
-  supabaseClient.auth.onAuthStateChange(
-    function(event, session) {
-
-      if (event === "SIGNED_OUT") {
-        currentUser = null;
-        hideSections();
-        loginSection.classList.remove("hidden");
-      }
-
-      if (event === "SIGNED_IN" && session) {
-        currentUser = session.user;
+      // Avoid duplicate profile loading.
+      if (loadedUserId !== currentUser.id) {
         loadStudentProfile();
       }
 
     }
-  );
 
-  // START APPLICATION
+  }
+);
 
-  checkLogin();
+// START APPLICATION
+
+checkLogin();
 
 </script>
 
