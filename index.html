@@ -1,375 +1,110 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>University Academic Success Platform</title>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f1f7f3;
-  color: #172c25;
-}
-
-header {
-  background: #126b46;
-  color: white;
-  padding: 22px 15px;
-  text-align: center;
-}
-
-header h2 { margin: 5px; }
-
-.container {
-  background: white;
-  max-width: 550px;
-  margin: 25px auto;
-  padding: 25px;
-  border-radius: 15px;
-  box-shadow: 0 3px 18px #0001;
-}
-
-h2 { color: #126b46; }
-
-p { color: #65736b; }
-
-label {
-  display: block;
-  margin: 15px 0 7px;
-  font-weight: bold;
-}
-
-input, select {
-  width: 100%;
-  padding: 13px;
-  border: 1px solid #d4dfd8;
-  border-radius: 8px;
-  font-size: 15px;
-  background: white;
-}
-
-button {
-  width: 100%;
-  padding: 15px;
-  margin-top: 18px;
-  border: none;
-  border-radius: 8px;
-  background: #167b50;
-  color: white;
-  font-size: 16px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.google {
-  background: white;
-  color: #222;
-  border: 1px solid #ccc;
-}
-
-.logout {
-  background: #9c3030;
-}
-
-#message {
-  margin-top: 15px;
-  font-weight: bold;
-  overflow-wrap: anywhere;
-}
-
-footer {
-  text-align: center;
-  padding: 20px;
-  color: #68756e;
-}
+  *{box-sizing:border-box;font-family:Arial,sans-serif}
+  body{margin:0;background:#f3f4f6;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:16px}
+  .card{background:#fff;width:100%;max-width:400px;padding:28px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.1);text-align:center}
+  h1{font-size:22px;margin:0 0 6px}
+  p{color:#666;font-size:14px}
+  input{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:10px;font-size:15px}
+  button{width:100%;padding:12px;margin-top:10px;border:0;border-radius:10px;font-size:15px;font-weight:bold;cursor:pointer}
+  .google{background:#fff;border:1px solid #ddd !important;color:#000}
+  .primary{background:#2563eb;color:#fff}
+  .link{background:none;color:#2563eb;font-size:13px}
+  #msg{color:red;font-size:13px;min-height:18px}
+  #dashboard{display:none}
 </style>
 </head>
-
 <body>
 
-<header>
-<h2>UASP</h2>
-<p style="color:white">
-University Academic Success Platform
-</p>
-</header>
-
-<div class="container">
-
-<section id="loginSection">
-<h2>Student Login</h2>
-<p>Sign in using your Google account.</p>
-
-<button type="button" class="google" id="googleLogin">
-Continue with Google
-</button>
-</section>
-
-<section id="profileSection" hidden>
-
-<h2>Student Registration</h2>
-<p>Complete your university information.</p>
-
-<form id="registration">
-
-<label>Full Name</label>
-<input id="fullName" type="text" required>
-
-<label>Gmail Address</label>
-<input id="email" type="email" readonly>
-
-<label>University Name</label>
-<input id="university" type="text" required>
-
-<label>Faculty</label>
-<input id="faculty" type="text" required>
-
-<label>Department</label>
-<input id="department" type="text" required>
-
-<label>Registration Number</label>
-<input id="registrationNumber" type="text" required>
-
-<label>Academic Level</label>
-<select id="level" required>
-<option value="">Select level</option>
-<option value="100">100 Level</option>
-<option value="200">200 Level</option>
-<option value="300">300 Level</option>
-<option value="400">400 Level</option>
-<option value="500">500 Level</option>
-<option value="600">600 Level</option>
-</select>
-
-<label>Semester</label>
-<select id="semester" required>
-<option value="">Select semester</option>
-<option>First Semester</option>
-<option>Second Semester</option>
-</select>
-
-<label>Academic Session</label>
-<select id="academicSession" required>
-<option value="">Select session</option>
-<option>2026/2027</option>
-<option>2027/2028</option>
-<option>2028/2029</option>
-<option>2029/2030</option>
-</select>
-
-<button type="submit">Save Student Registration</button>
-
-</form>
-
-<button type="button" class="logout" id="logout">
-Sign Out
-</button>
-
-</section>
-
-<p id="message" role="status"></p>
-
+<!-- LOGIN -->
+<div class="card" id="loginBox">
+  <h1>University Academic Success</h1>
+  <p>Login to continue</p>
+  <div id="msg"></div>
+  <button class="google" onclick="googleLogin()">Continue with Google</button>
+  <p style="margin:16px 0 0">or with email</p>
+  <input id="email" type="email" placeholder="Email">
+  <input id="password" type="password" placeholder="Password">
+  <button class="primary" onclick="emailLogin()">Login</button>
+  <button class="link" onclick="emailSignup()">Create Account</button>
 </div>
 
-<footer>
-Administrator: Abdullahi Nuraddeen
-<br><br>
-University Academic Success Platform
-</footer>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- DASHBOARD -->
+<div class="card" id="dashboard">
+  <h1>Welcome 🎉</h1>
+  <p id="userEmail"></p>
+  <p>You are logged in successfully!</p>
+  <button class="primary" onclick="logout()">Logout</button>
+</div>
 
 <script>
-const SUPABASE_URL =
-"https://fkmwwpryycgialhcsbiz.supabase.co";
+const SUPABASE_URL = "PASTE_YOUR_PROJECT_URL_HERE";
+const SUPABASE_KEY = "PASTE_YOUR_ANON_KEY_HERE";
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const SUPABASE_PUBLISHABLE_KEY =
-"sb_publishable_PXB-BsfEtjPUNdrq3Tkerg_UJsbRnz5";
+function showMsg(t){ document.getElementById('msg').innerText = t; }
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_PUBLISHABLE_KEY
-);
-
-const loginSection =
-document.getElementById("loginSection");
-
-const profileSection =
-document.getElementById("profileSection");
-
-const message =
-document.getElementById("message");
-
-function showMessage(text, error = false) {
-  message.textContent = text;
-  message.style.color = error ? "#b00020" : "#126b46";
-}
-
-async function loadApplication() {
-
-  const { data, error } = await db.auth.getSession();
-
-  if (error) {
-    showMessage(error.message, true);
-    return;
-  }
-
-  const session = data.session;
-
-  if (!session) {
-    loginSection.hidden = false;
-    profileSection.hidden = true;
-    return;
-  }
-
-  loginSection.hidden = true;
-  profileSection.hidden = false;
-
-  const user = session.user;
-
-  document.getElementById("email").value =
-    user.email || "";
-
-  document.getElementById("fullName").value =
-    user.user_metadata.full_name ||
-    user.user_metadata.name || "";
-
-  showMessage("Google sign-in successful.");
-
-  const { data: student, error: profileError } =
-    await db
-      .from("Student")
-      .select("*")
-      .eq("auth_user_id", user.id)
-      .maybeSingle();
-
-  if (profileError) {
-    showMessage(
-      "Could not load student profile: " + profileError.message,
-      true
-    );
-    return;
-  }
-
-  if (student) {
-    document.getElementById("fullName").value =
-      student.Name || "";
-
-    document.getElementById("university").value =
-      student.university || "";
-
-    document.getElementById("faculty").value =
-      student.faculty || "";
-
-    document.getElementById("department").value =
-      student.department || "";
-
-    document.getElementById("registrationNumber").value =
-      student.registration_number || "";
-
-    document.getElementById("level").value =
-      student.level || "";
-
-    document.getElementById("semester").value =
-      student.semester || "";
-
-    document.getElementById("academicSession").value =
-      student.academic_session || "";
-
-    showMessage("Your student profile is available.");
-  }
-}
-
-document.getElementById("googleLogin")
-.addEventListener("click", async function() {
-
-  showMessage("Connecting to Google...");
-
-  const { error } = await db.auth.signInWithOAuth({
-    provider: "google",
+async function googleLogin(){
+  showMsg('Opening Google...');
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
     options: {
-      redirectTo: window.location.origin +
-        window.location.pathname
+      redirectTo: window.location.origin + window.location.pathname
     }
   });
+  if(error) showMsg(error.message);
+}
 
-  if (error) {
-    showMessage(error.message, true);
+async function emailLogin(){
+  const email = document.getElementById('email').value;
+  const password = document.getElementById('password').value;
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if(error) showMsg(error.message);
+  else checkSession();
+}
+
+async function emailSignup(){
+  const email = document.getElementById('email').value;
+  const password = document.getElementById('password').value;
+  const { error } = await supabase.auth.signUp({ email, password });
+  if(error) showMsg(error.message);
+  else showMsg('Account created! Check your email or try Login.');
+}
+
+async function logout(){
+  await supabase.auth.signOut();
+  location.reload();
+}
+
+async function checkSession(){
+  const { data } = await supabase.auth.getSession();
+  if(data.session){
+    document.getElementById('loginBox').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+    document.getElementById('userEmail').innerText = data.session.user.email;
   }
-});
+}
 
-document.getElementById("registration")
-.addEventListener("submit", async function(event) {
-
-  event.preventDefault();
-
-  showMessage("Saving student registration...");
-
-  const { data: userData, error: userError } =
-    await db.auth.getUser();
-
-  if (userError || !userData.user) {
-    showMessage("Please sign in with Google first.", true);
-    return;
+// THIS IS THE FIX - handle Google return
+(async () => {
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get('code');
+  if(code){
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if(!error){
+      window.history.replaceState({}, '', window.location.pathname);
+    }
   }
+  await checkSession();
+})();
 
-  const user = userData.user;
-
-  const studentRecord = {
-    auth_user_id: user.id,
-    "Name": document.getElementById("fullName").value.trim(),
-    email: user.email,
-    university: document.getElementById("university").value.trim(),
-    faculty: document.getElementById("faculty").value.trim(),
-    department: document.getElementById("department").value.trim(),
-    registration_number:
-      document.getElementById("registrationNumber").value.trim(),
-    level: Number(document.getElementById("level").value),
-    semester: document.getElementById("semester").value,
-    academic_session:
-      document.getElementById("academicSession").value
-  };
-
-  const { error } = await db
-    .from("Student")
-    .upsert(studentRecord, {
-      onConflict: "auth_user_id"
-    });
-
-  if (error) {
-    showMessage(
-      "Registration failed: " + error.message,
-      true
-    );
-    return;
-  }
-
-  showMessage(
-    "Student registration saved successfully!"
-  );
-});
-
-document.getElementById("logout")
-.addEventListener("click", async function() {
-
-  const { error } = await db.auth.signOut();
-
-  if (error) {
-    showMessage(error.message, true);
-    return;
-  }
-
-  window.location.reload();
-});
-
-loadApplication();
+supabase.auth.onAuthStateChange(() => checkSession());
 </script>
-
 </body>
 </html>
