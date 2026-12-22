@@ -4,28 +4,32 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>University Academic Success Platform</title>
+<title>University Academy Session</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 * { box-sizing: border-box; }
+
 body {
   font-family: Arial, sans-serif;
-  background: #eef3f8;
+  background: #edf3f8;
   margin: 0;
-  padding: 20px;
-  color: #1b2938;
+  padding: 15px;
+  color: #243447;
 }
+
 .container {
-  max-width: 480px;
-  margin: 35px auto;
+  max-width: 520px;
+  margin: 25px auto;
   background: white;
   padding: 25px;
   border-radius: 12px;
   box-shadow: 0 3px 15px #0002;
 }
-h1,h2 { text-align: center; color: #124b75; }
+
+h1, h2 { text-align: center; color: #124b75; }
+
 input, button {
   width: 100%;
   padding: 13px;
@@ -33,17 +37,27 @@ input, button {
   border-radius: 6px;
   font-size: 16px;
 }
+
 input { border: 1px solid #bbb; }
+
 button {
   background: #126b9b;
   color: white;
   border: none;
   cursor: pointer;
 }
+
 .google { background: #333; }
-.secondary { background: #21834c; }
+.green { background: #21834c; }
+.red { background: #b52d2d; }
+
 .hidden { display: none; }
-.message { text-align: center; margin: 12px 0; }
+
+.message {
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
 a { color: #126b9b; cursor: pointer; }
 </style>
 </head>
@@ -51,23 +65,29 @@ a { color: #126b9b; cursor: pointer; }
 <body>
 
 <div class="container">
-<h1>University Academic Success Platform</h1>
+
+<h1>University Academy Session</h1>
+
 <p style="text-align:center">
-Learn, practise and achieve academic success.
+Helping Learners Move From Courses to Practical Skill Mastery
 </p>
+
+<!-- STUDENT AUTHENTICATION -->
 
 <div id="authSection">
 
 <h2>Student Login</h2>
 
 <form id="loginForm">
-<input id="loginEmail" type="email"
-placeholder="Enter your email address" required>
 
-<input id="loginPassword" type="password"
-placeholder="Enter your password" required>
+<input type="email" id="loginEmail"
+placeholder="Enter Email Address" required>
+
+<input type="password" id="loginPassword"
+placeholder="Enter Password" required>
 
 <button type="submit">Login</button>
+
 </form>
 
 <button class="google" id="googleLogin">
@@ -75,7 +95,7 @@ Continue with Google
 </button>
 
 <p style="text-align:center">
-<a id="forgotPassword">Forgot Password?</a>
+<a href="#" id="forgotPassword">Forgot Password?</a>
 </p>
 
 <hr>
@@ -83,43 +103,61 @@ Continue with Google
 <h2>Create Student Account</h2>
 
 <form id="signupForm">
-<input id="signupName" type="text"
+
+<input type="text" id="signupName"
 placeholder="Full Name" required>
 
-<input id="signupEmail" type="email"
+<input type="email" id="signupEmail"
 placeholder="Email Address" required>
 
-<input id="signupPassword" type="password"
+<input type="password" id="signupPassword"
 placeholder="Create Password (minimum 8 characters)"
 minlength="8" required>
 
-<input id="confirmPassword" type="password"
+<input type="password" id="confirmPassword"
 placeholder="Confirm Password" required>
 
-<button class="secondary" type="submit">
+<button type="submit" class="green">
 Create Account
 </button>
+
 </form>
 
 <p id="message" class="message"></p>
+
 </div>
 
+<!-- STUDENT DASHBOARD -->
+
 <div id="dashboard" class="hidden">
-<h2>Welcome, <span id="studentName"></span></h2>
-<p>You have successfully logged in.</p>
+
+<h2>Student Dashboard</h2>
+
+<p>Welcome, <strong id="studentName"></strong></p>
+
 <p>Email: <span id="studentEmail"></span></p>
-<button id="logout">Logout</button>
+
+<hr>
+
+<h3>Academic Learning Platform</h3>
+
+<p>Your student account is active.</p>
+
+<button id="logout" class="red">Logout</button>
+
 </div>
 
 </div>
 
 <script>
+
+// SUPABASE CONFIGURATION
+
 const SUPABASE_URL =
 "https://fkmwwpryycgialhcsbiz.supabase.co";
 
-// Use your Supabase publishable key here.
-// Never put your Google client secret or Supabase service_role key here.
-const SUPABASE_KEY = "sb_publishable_PXB-BsfEtjPUNdrq3Tkerg_UJsbRnz5";
+const SUPABASE_KEY =
+"sb_publishable_PXB-BsfEtjPUNdrq3Tkerg_UJsbRnz5";
 
 const supabaseClient = window.supabase.createClient(
 SUPABASE_URL,
@@ -134,7 +172,9 @@ function showMessage(text, success = false) {
 }
 
 function showDashboard(user) {
+
   document.getElementById("authSection").classList.add("hidden");
+
   document.getElementById("dashboard").classList.remove("hidden");
 
   document.getElementById("studentName").textContent =
@@ -142,26 +182,35 @@ function showDashboard(user) {
     user.user_metadata?.name ||
     user.email.split("@")[0];
 
-  document.getElementById("studentEmail").textContent = user.email;
+  document.getElementById("studentEmail").textContent =
+    user.email;
+
 }
 
 function showLogin() {
+
   document.getElementById("dashboard").classList.add("hidden");
+
   document.getElementById("authSection").classList.remove("hidden");
+
 }
 
 // EMAIL LOGIN
-document.getElementById("loginForm").addEventListener(
-"submit", async function(e) {
+
+document.getElementById("loginForm")
+.addEventListener("submit", async function(e) {
+
   e.preventDefault();
 
-  const email = document.getElementById("loginEmail").value;
+  const email = document.getElementById("loginEmail").value.trim();
+
   const password = document.getElementById("loginPassword").value;
 
-  const { data, error } = await supabaseClient.auth.signInWithPassword({
-    email,
-    password
-  });
+  const { data, error } =
+    await supabaseClient.auth.signInWithPassword({
+      email,
+      password
+    });
 
   if (error) {
     showMessage(error.message);
@@ -169,36 +218,44 @@ document.getElementById("loginForm").addEventListener(
   }
 
   showDashboard(data.user);
+
 });
 
-// CREATE ACCOUNT
-document.getElementById("signupForm").addEventListener(
-"submit", async function(e) {
+// STUDENT REGISTRATION
+
+document.getElementById("signupForm")
+.addEventListener("submit", async function(e) {
+
   e.preventDefault();
 
   const name = document.getElementById("signupName").value.trim();
-  const email = document.getElementById("signupEmail").value;
+
+  const email = document.getElementById("signupEmail").value.trim();
+
   const password = document.getElementById("signupPassword").value;
+
   const confirm = document.getElementById("confirmPassword").value;
+
+  if (password.length < 8) {
+    showMessage("Password must contain at least 8 characters.");
+    return;
+  }
 
   if (password !== confirm) {
     showMessage("Passwords do not match.");
     return;
   }
 
-  if (password.length < 8) {
-    showMessage("Password must have at least 8 characters.");
-    return;
-  }
-
-  const { data, error } = await supabaseClient.auth.signUp({
-    email,
-    password,
-    options: {
-      data: { full_name: name },
-      emailRedirectTo: window.location.origin + window.location.pathname
-    }
-  });
+  const { data, error } =
+    await supabaseClient.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { full_name: name },
+        emailRedirectTo:
+          window.location.origin + window.location.pathname
+      }
+    });
 
   if (error) {
     showMessage(error.message);
@@ -210,49 +267,69 @@ document.getElementById("signupForm").addEventListener(
     showMessage("Account created successfully.", true);
   } else {
     showMessage(
-      "Account created. Please check your email to confirm your account.",
+      "Registration successful. Check your email to confirm your account.",
       true
     );
   }
+
 });
 
 // GOOGLE LOGIN
-document.getElementById("googleLogin").addEventListener(
-"click", async function() {
-  const { error } = await supabaseClient.auth.signInWithOAuth({
-    provider: "google",
-    options: {
-      redirectTo: window.location.origin + window.location.pathname
-    }
-  });
 
-  if (error) showMessage(error.message);
+document.getElementById("googleLogin")
+.addEventListener("click", async function() {
+
+  const { error } =
+    await supabaseClient.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo:
+          window.location.origin + window.location.pathname
+      }
+    });
+
+  if (error) {
+    showMessage(error.message);
+  }
+
 });
 
 // FORGOT PASSWORD
-document.getElementById("forgotPassword").addEventListener(
-"click", async function() {
-  const email = document.getElementById("loginEmail").value;
+
+document.getElementById("forgotPassword")
+.addEventListener("click", async function(e) {
+
+  e.preventDefault();
+
+  const email = document.getElementById("loginEmail").value.trim();
 
   if (!email) {
     showMessage("Enter your email address first.");
     return;
   }
 
-  const { error } = await supabaseClient.auth.resetPasswordForEmail(
-    email,
-    {
-      redirectTo: window.location.origin + window.location.pathname
-    }
-  );
+  const { error } =
+    await supabaseClient.auth.resetPasswordForEmail(
+      email,
+      {
+        redirectTo:
+          window.location.origin + window.location.pathname
+      }
+    );
 
-  if (error) showMessage(error.message);
-  else showMessage("Password reset instructions sent to your email.", true);
+  if (error) {
+    showMessage(error.message);
+  } else {
+    showMessage("Password reset instructions sent.", true);
+  }
+
 });
 
 // LOGOUT
-document.getElementById("logout").addEventListener(
-"click", async function() {
+
+document.getElementById("logout")
+.addEventListener("click", async function() {
+
   const { error } = await supabaseClient.auth.signOut();
 
   if (error) {
@@ -261,18 +338,43 @@ document.getElementById("logout").addEventListener(
   }
 
   showLogin();
+
 });
 
-// CHECK EXISTING LOGIN
-supabaseClient.auth.getSession().then(({ data }) => {
-  if (data.session) showDashboard(data.session.user);
-});
+// CHECK EXISTING SESSION
 
-// LISTEN FOR AUTHENTICATION CHANGES
+async function checkSession() {
+
+  const { data, error } =
+    await supabaseClient.auth.getSession();
+
+  if (error) {
+    showMessage(error.message);
+    return;
+  }
+
+  if (data.session) {
+    showDashboard(data.session.user);
+  } else {
+    showLogin();
+  }
+
+}
+
+checkSession();
+
+// AUTHENTICATION STATE
+
 supabaseClient.auth.onAuthStateChange((event, session) => {
-  if (session) showDashboard(session.user);
-  else showLogin();
+
+  if (session) {
+    showDashboard(session.user);
+  } else {
+    showLogin();
+  }
+
 });
+
 </script>
 
 </body>
