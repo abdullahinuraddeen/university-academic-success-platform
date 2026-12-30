@@ -8,19 +8,20 @@
 <style>
 *{box-sizing:border-box}
 body{font-family:Arial,sans-serif;background:#edf3f8;margin:0;color:#243447}
-.container{max-width:1100px;margin:20px auto;padding:15px}
-.auth{max-width:520px;margin:30px auto;background:#fff;padding:25px;border-radius:12px;box-shadow:0 3px 15px #0002}
+.container{max-width:1150px;margin:20px auto;padding:15px}
+.auth{max-width:520px;margin:30px auto;background:white;padding:25px;border-radius:12px;box-shadow:0 3px 15px #0002}
 h1,h2{color:#124b75}.auth h1,.auth h2{text-align:center}
 input,button{width:100%;padding:13px;margin:8px 0;border-radius:7px;font-size:16px}
 input{border:1px solid #bbb}
-button{background:#126b9b;color:#fff;border:0;cursor:pointer}
+button{background:#126b9b;color:white;border:0;cursor:pointer}
+button:disabled{opacity:.6;cursor:not-allowed}
 .google{background:#333}.green{background:#21834c}.red{background:#b52d2d}
 .hidden{display:none!important}.message{text-align:center;overflow-wrap:anywhere}
-.header{background:#124b75;color:#fff;padding:20px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.header h1{color:#fff;margin:0}.header p{margin-bottom:0}.logout{width:auto;background:#b52d2d}
+.header{background:#124b75;color:white;padding:20px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.header h1{color:white;margin:0}.header p{margin-bottom:0}.logout{width:auto;background:#b52d2d}
 .layout{display:grid;grid-template-columns:220px 1fr;gap:18px;margin-top:18px}
-.sidebar,.content{background:#fff;padding:17px;border-radius:12px;box-shadow:0 2px 10px #0001}
-.navbtn{background:#edf3f8;color:#24445e;text-align:left}.navbtn.active{background:#126b9b;color:#fff}
+.sidebar,.content{background:white;padding:17px;border-radius:12px;box-shadow:0 2px 10px #0001;min-width:0}
+.navbtn{background:#edf3f8;color:#24445e;text-align:left}.navbtn.active{background:#126b9b;color:white}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
 .card{padding:16px;background:#f6f9fc;border:1px solid #e1e8ef;border-radius:10px}
 .card h3{color:#124b75}.notice{padding:14px;background:#eef6fb;border-left:4px solid #126b9b;margin:15px 0;overflow-wrap:anywhere}
@@ -29,7 +30,15 @@ button{background:#126b9b;color:#fff;border:0;cursor:pointer}
 .profile small{display:block;color:#647587;margin-bottom:6px}
 .empty{text-align:center;background:#f5f8fb;padding:25px;border-radius:10px}
 .footer{text-align:center;margin:25px;color:#667}
-@media(max-width:700px){.layout{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:1fr 1fr;gap:5px}.navbtn{margin:3px 0}}
+.table-wrap{width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:850px;background:white}
+th,td{padding:11px;border-bottom:1px solid #e1e8ef;text-align:left;font-size:14px}
+th{background:#edf3f8;color:#124b75;position:sticky;top:0}
+.admin-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.admin-tools input{flex:1;min-width:190px}
+.stat{font-size:26px;font-weight:bold;color:#124b75}
+.admin-label{display:inline-block;background:#e4f5eb;color:#17653a;padding:6px 10px;border-radius:20px;font-size:13px}
+@media(max-width:700px){.layout{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:1fr 1fr;gap:5px}.navbtn{margin:3px 0}.header h1{font-size:23px}}
 </style>
 </head>
 <body>
@@ -42,7 +51,7 @@ button{background:#126b9b;color:#fff;border:0;cursor:pointer}
     <input type="password" id="loginPassword" placeholder="Enter Password" required>
     <button type="submit">Login</button>
   </form>
-  <button class="google" id="googleLogin" type="button">Continue with Google</button>
+  <button class="google" id="googleLogin">Continue with Google</button>
   <p style="text-align:center"><a href="#" id="forgotPassword">Forgot Password?</a></p>
   <hr>
   <h2>Create Student Account</h2>
@@ -58,24 +67,25 @@ button{background:#126b9b;color:#fff;border:0;cursor:pointer}
 
 <div class="container hidden" id="dashboard">
   <div class="header">
-    <div><h1>University Academy Session</h1><p>Student Academic Dashboard</p></div>
-    <button class="logout" id="logout" type="button">Logout</button>
+    <div><h1>University Academy Session</h1><p id="dashboardSubtitle">Student Academic Dashboard</p></div>
+    <button class="logout" id="logout">Logout</button>
   </div>
   <div class="layout">
-    <div class="sidebar">
-      <button class="navbtn active" data-page="overview" type="button">Dashboard</button>
-      <button class="navbtn" data-page="profile" type="button">My Profile</button>
-      <button class="navbtn" data-page="courses" type="button">Courses &amp; Tutorials</button>
-      <button class="navbtn" data-page="research" type="button">Research PDFs</button>
-      <button class="navbtn" data-page="exams" type="button">Examinations</button>
-      <button class="navbtn" data-page="semester" type="button">Semester Tracking</button>
-      <button class="navbtn" data-page="certificates" type="button">Certificates</button>
+    <div class="sidebar" id="sidebar">
+      <button class="navbtn active" data-page="overview">Dashboard</button>
+      <button class="navbtn" data-page="profile">My Profile</button>
+      <button class="navbtn" data-page="courses">Courses &amp; Tutorials</button>
+      <button class="navbtn" data-page="research">Research PDFs</button>
+      <button class="navbtn" data-page="exams">Examinations</button>
+      <button class="navbtn" data-page="semester">Semester Tracking</button>
+      <button class="navbtn" data-page="certificates">Certificates</button>
+      <button class="navbtn hidden" id="adminNav" data-page="admin">Admin Dashboard</button>
     </div>
     <div class="content">
       <section class="page" id="page-overview">
         <h2>Welcome, <span id="studentName">Student</span></h2>
         <p id="studentEmail"></p>
-        <div class="notice" id="recordStatus">Loading your student record…</div>
+        <div class="notice" id="recordStatus">Your student login is active. Loading your academic record…</div>
         <div class="cards">
           <div class="card"><h3>My Profile</h3><p>View your student information.</p></div>
           <div class="card"><h3>Courses</h3><p>Access your learning materials.</p></div>
@@ -95,7 +105,7 @@ button{background:#126b9b;color:#fff;border:0;cursor:pointer}
           <div><small>Level</small><b id="profileLevel">Not provided</b></div>
           <div><small>Score</small><b id="profileScore">Not available</b></div>
         </div>
-        <div class="notice" id="profileNotice">Your profile information will appear here.</div>
+        <div class="notice" id="profileNotice">Your profile is being loaded from the student database.</div>
       </section>
       <section class="page hidden" id="page-courses"><h2>Courses and Tutorials</h2><div class="empty"><h3>Learning Centre</h3><p>Your courses, video tutorials and learning materials will appear here when published by the administrator.</p></div></section>
       <section class="page hidden" id="page-research"><h2>Research PDF Library</h2><div class="empty"><h3>Research Resources</h3><p>Research papers, academic notes and PDF documents will be available here after publication.</p></div></section>
@@ -105,11 +115,31 @@ button{background:#126b9b;color:#fff;border:0;cursor:pointer}
         <div class="profile">
           <div><small>University</small><b id="semesterUniversity">Not provided</b></div>
           <div><small>Current Level</small><b id="semesterLevel">Not provided</b></div>
-          <div><small>Current Semester</small><b id="semesterName">Not provided</b></div>
+          <div><small>Current Semester</small><b id="semesterValue">Not provided</b></div>
         </div>
         <div class="notice">Your academic progress and semester records will be displayed here.</div>
       </section>
       <section class="page hidden" id="page-certificates"><h2>My Certificates</h2><div class="empty"><h3>Certificate Centre</h3><p>Certificates issued after successful completion of approved examinations will appear here.</p></div></section>
+      <section class="page hidden" id="page-admin">
+        <h2>Administrator Dashboard</h2>
+        <p><span class="admin-label">Authorised administrator</span></p>
+        <div class="notice">Student records below are read-only in this version. Use the Supabase table editor to make approved changes. Never share your Supabase secret or service-role key.</div>
+        <div class="cards">
+          <div class="card"><h3>Registered student records</h3><div class="stat" id="adminTotal">—</div></div>
+          <div class="card"><h3>Records with scores</h3><div class="stat" id="adminScored">—</div></div>
+        </div>
+        <div class="admin-tools">
+          <input id="studentSearch" type="search" placeholder="Search by name, email, university, faculty or department">
+          <button type="button" id="refreshStudents" style="width:auto">Refresh records</button>
+        </div>
+        <p id="adminStatus" class="notice">Loading student records…</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Student ID</th><th>Name</th><th>Email</th><th>University</th><th>Faculty</th><th>Department</th><th>Level</th><th>Score</th></tr></thead>
+            <tbody id="studentTableBody"><tr><td colspan="8">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
     </div>
   </div>
   <div class="footer">University Academy Session | Academic Success Platform</div>
@@ -119,179 +149,214 @@ button{background:#126b9b;color:#fff;border:0;cursor:pointer}
 "use strict";
 const SUPABASE_URL = "https://fkmwwpryycgialhcsbiz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_PXB-BsfEtjPUNdrq3Tkerg_UJsbRnz5";
+const ADMIN_EMAIL = "abdullahinuraddeen234@gmail.com";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-const byId = id => document.getElementById(id);
-const message = byId("message");
+const $ = id => document.getElementById(id);
+let currentStudentRows = [];
+let isAdmin = false;
 
 function showMessage(text, success=false) {
-  message.textContent = text;
-  message.style.color = success ? "green" : "red";
+  $("message").textContent = text;
+  $("message").style.color = success ? "green" : "red";
 }
-function setText(id, value, fallback="Not provided") {
-  byId(id).textContent = value === null || value === undefined || String(value).trim() === "" ? fallback : String(value);
-}
-function getColumn(row, names) {
-  for (const name of names) {
-    if (Object.prototype.hasOwnProperty.call(row, name) && row[name] !== null && row[name] !== undefined && String(row[name]).trim() !== "") return row[name];
+function valueOf(row, keys, fallback="Not provided") {
+  for (const key of keys) {
+    const v = row?.[key];
+    if (v !== null && v !== undefined && String(v).trim() !== "") return String(v);
   }
-  return null;
+  return fallback;
 }
+function put(id, value, fallback="Not provided") {
+  $(id).textContent = value === null || value === undefined || String(value).trim() === "" ? fallback : String(value);
+}
+function showLogin() {
+  $("dashboard").classList.add("hidden");
+  $("authSection").classList.remove("hidden");
+  $("adminNav").classList.add("hidden");
+  isAdmin = false;
+}
+function openPage(page) {
+  document.querySelectorAll(".navbtn").forEach(b => b.classList.toggle("active", b.dataset.page === page));
+  document.querySelectorAll(".page").forEach(p => p.classList.add("hidden"));
+  $("page-" + page).classList.remove("hidden");
+}
+document.querySelectorAll(".navbtn").forEach(button => {
+  button.addEventListener("click", () => {
+    if (button.dataset.page === "admin" && !isAdmin) return;
+    openPage(button.dataset.page);
+    if (button.dataset.page === "admin") loadAdminStudents();
+  });
+});
 
-async function loadStudentRecord(user) {
-  if (!user || !user.email) {
-    byId("recordStatus").textContent = "Unable to read your login email. Please log in again.";
-    return;
+async function checkAdmin(user) {
+  if (!user?.email) return false;
+  const { data, error } = await supabaseClient
+    .from("admin_users")
+    .select("email")
+    .ilike("email", user.email)
+    .maybeSingle();
+  if (error) {
+    console.error("Admin permission check:", error);
+    return false;
   }
-  byId("recordStatus").textContent = "Loading your student record from Supabase…";
-  byId("profileNotice").textContent = "Loading your student record…";
-
-  // Exact table name: public."Student". Exact email column: email.
-  const {data: row, error} = await supabaseClient
+  return Boolean(data);
+}
+async function findStudentByEmail(email) {
+  const { data, error } = await supabaseClient
     .from("Student")
     .select("*")
-    .ilike("email", user.email.trim())
-    .maybeSingle();
-
+    .ilike("email", email)
+    .limit(2);
+  if (error) return {row:null,error};
+  if (data?.length > 1) return {row:null,error:new Error("More than one student record uses this email. Ask the administrator to resolve the duplicate.")};
+  return {row:data?.[0] || null,error:null};
+}
+async function loadStudentRecord(user) {
+  const {row,error} = await findStudentByEmail(user.email);
   if (error) {
-    console.error("Student lookup error:", error);
-    byId("recordStatus").textContent = "Could not load your student record: " + error.message;
-    byId("profileNotice").textContent = "Check the SELECT access policy on public.Student.";
+    console.error(error);
+    $("recordStatus").textContent = "Could not load your student record: " + error.message;
+    $("profileNotice").textContent = "The student record could not be retrieved.";
     return;
   }
   if (!row) {
-    byId("recordStatus").textContent = "Your login is active, but no record was found in public.Student for " + user.email + ".";
-    byId("profileNotice").textContent = "No student record matches this login email.";
+    $("recordStatus").textContent = "Your login is active, but no student record matches " + user.email + ".";
+    $("profileNotice").textContent = "No student record was found for this login email.";
     return;
   }
-
-  // These names reflect the case-sensitive columns confirmed in your database.
-  const fullName = getColumn(row, ["Name", "name", "full_name"]) ||
-    user.user_metadata?.full_name || user.user_metadata?.name || user.email.split("@")[0];
-  const studentId = getColumn(row, ["Student id", "Student ID", "student_id", "students_id", "student id"]);
-  const university = getColumn(row, ["University", "university"]);
-  const faculty = getColumn(row, ["Faculty", "faculty"]);
-  const department = getColumn(row, ["Department", "department"]);
-  const level = getColumn(row, ["level", "Level"]);
-  const score = getColumn(row, ["Score", "score"]);
-  const semester = getColumn(row, ["Semester", "semester"]);
-
-  setText("studentName", fullName, "Student");
-  setText("studentEmail", "Email: " + user.email);
-  setText("profileName", fullName);
-  setText("profileStudentId", studentId, "Not assigned");
-  setText("profileEmail", user.email, "—");
-  setText("profileUniversity", university);
-  setText("profileFaculty", faculty);
-  setText("profileDepartment", department);
-  setText("profileLevel", level);
-  setText("profileScore", score, "Not available");
-  setText("semesterUniversity", university);
-  setText("semesterLevel", level);
-  setText("semesterName", semester);
-
-  byId("recordStatus").textContent = "Your student record was found and loaded successfully.";
-  byId("profileNotice").textContent = "Your profile was retrieved from the Supabase Student table. Any fields not yet filled in the record are shown as Not provided.";
+  const name = valueOf(row, ["Name","name","full_name"], user.user_metadata?.full_name || user.email.split("@")[0]);
+  const sid = valueOf(row, ["Student id","Student ID","student_id","students_id","id"], "Not assigned");
+  const university = valueOf(row, ["University","university","university_name"]);
+  const faculty = valueOf(row, ["Faculty","faculty"]);
+  const department = valueOf(row, ["Department","department"]);
+  const level = valueOf(row, ["level","Level"]);
+  const score = valueOf(row, ["Score","score"], "Not available");
+  const semester = valueOf(row, ["Semester","semester"]);
+  put("studentName",name,"Student");
+  put("studentEmail","Email: " + user.email);
+  put("profileName",name); put("profileStudentId",sid,"Not assigned");
+  put("profileEmail",user.email,"—"); put("profileUniversity",university);
+  put("profileFaculty",faculty); put("profileDepartment",department);
+  put("profileLevel",level); put("profileScore",score,"Not available");
+  put("semesterUniversity",university); put("semesterLevel",level);
+  put("semesterValue",semester);
+  $("recordStatus").textContent = "Your student record has been loaded successfully.";
+  $("profileNotice").textContent = "Your profile information was retrieved from the Supabase Student table.";
 }
-
-async function showDashboard(user) {
-  byId("authSection").classList.add("hidden");
-  byId("dashboard").classList.remove("hidden");
-  const displayName = user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split("@")[0] || "Student";
-  setText("studentName", displayName, "Student");
-  setText("studentEmail", "Email: " + (user.email || ""));
-  setText("profileName", displayName);
-  setText("profileEmail", user.email || "—", "—");
-  await loadStudentRecord(user);
+function showDashboard(user) {
+  $("authSection").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+  $("dashboardSubtitle").textContent = "Student Academic Dashboard";
+  put("studentName",user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split("@")[0] || "Student","Student");
+  put("studentEmail","Email: " + (user.email || ""));
+  loadStudentRecord(user);
 }
-function showLogin() {
-  byId("dashboard").classList.add("hidden");
-  byId("authSection").classList.remove("hidden");
-}
-
-document.querySelectorAll(".navbtn").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll(".navbtn").forEach(item => item.classList.remove("active"));
-    document.querySelectorAll(".page").forEach(page => page.classList.add("hidden"));
-    button.classList.add("active");
-    byId("page-" + button.dataset.page).classList.remove("hidden");
-  });
-});
-
-byId("loginForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  const email = byId("loginEmail").value.trim();
-  const password = byId("loginPassword").value;
-  const {data, error} = await supabaseClient.auth.signInWithPassword({email, password});
-  if (error) return showMessage(error.message);
-  showMessage("");
-  await showDashboard(data.user);
-});
-
-byId("signupForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  const name = byId("signupName").value.trim();
-  const email = byId("signupEmail").value.trim();
-  const password = byId("signupPassword").value;
-  const confirmPassword = byId("confirmPassword").value;
-  if (password.length < 8) return showMessage("Password must contain at least 8 characters.");
-  if (password !== confirmPassword) return showMessage("Passwords do not match.");
-
-  const {data, error} = await supabaseClient.auth.signUp({
-    email, password,
-    options: {
-      data: {full_name: name},
-      emailRedirectTo: window.location.origin + window.location.pathname
-    }
-  });
-  if (error) return showMessage(error.message);
-  if (data.session && data.user) {
-    showMessage("Account created successfully.", true);
-    await showDashboard(data.user);
+async function enterDashboard(user) {
+  showDashboard(user);
+  isAdmin = await checkAdmin(user);
+  if (isAdmin) {
+    $("adminNav").classList.remove("hidden");
+    $("dashboardSubtitle").textContent = "Administrator and Student Academic Dashboard";
   } else {
-    showMessage("Registration successful. Check your email to confirm your account.", true);
+    $("adminNav").classList.add("hidden");
   }
-});
-
-byId("googleLogin").addEventListener("click", async () => {
-  const {error} = await supabaseClient.auth.signInWithOAuth({
-    provider: "google",
-    options: {redirectTo: window.location.origin + window.location.pathname}
+}
+function renderStudentRows(rows) {
+  const body = $("studentTableBody");
+  const term = $("studentSearch").value.trim().toLowerCase();
+  const filtered = rows.filter(row => {
+    const fields = ["Student id","Student ID","Name","email","University","Faculty","Department","level","Score"];
+    return fields.some(k => String(row?.[k] ?? "").toLowerCase().includes(term));
   });
-  if (error) showMessage(error.message);
-});
-
-byId("forgotPassword").addEventListener("click", async event => {
-  event.preventDefault();
-  const email = byId("loginEmail").value.trim();
-  if (!email) return showMessage("Enter your email address first.");
-  const {error} = await supabaseClient.auth.resetPasswordForEmail(email, {
-    redirectTo: window.location.origin + window.location.pathname
+  body.replaceChildren();
+  if (!filtered.length) {
+    const tr = document.createElement("tr"), td = document.createElement("td");
+    td.colSpan = 8; td.textContent = term ? "No matching student records." : "No student records found.";
+    tr.appendChild(td); body.appendChild(tr); return;
+  }
+  filtered.forEach(row => {
+    const tr = document.createElement("tr");
+    const cells = [
+      valueOf(row,["Student id","Student ID","student_id","id"],"—"),
+      valueOf(row,["Name","name","full_name"],"—"),
+      valueOf(row,["email","Email","Gmail"],"—"),
+      valueOf(row,["University","university"],"—"),
+      valueOf(row,["Faculty","faculty"],"—"),
+      valueOf(row,["Department","department"],"—"),
+      valueOf(row,["level","Level"],"—"),
+      valueOf(row,["Score","score"],"—")
+    ];
+    cells.forEach(text => { const td=document.createElement("td"); td.textContent=text; tr.appendChild(td); });
+    body.appendChild(tr);
   });
-  if (error) showMessage(error.message);
-  else showMessage("Password reset instructions sent.", true);
-});
+}
+async function loadAdminStudents() {
+  if (!isAdmin) return;
+  $("adminStatus").textContent = "Loading student records…";
+  $("studentTableBody").innerHTML = '<tr><td colspan="8">Loading…</td></tr>';
+  const {data,error} = await supabaseClient.from("Student").select("*").order("created_at",{ascending:false});
+  if (error) {
+    console.error("Admin student list:",error);
+    $("adminStatus").textContent = "Could not load records: " + error.message + ". Check the Student table SELECT policy.";
+    $("studentTableBody").innerHTML = '<tr><td colspan="8">Unable to load records.</td></tr>';
+    $("adminTotal").textContent = "—"; $("adminScored").textContent = "—";
+    return;
+  }
+  currentStudentRows = data || [];
+  $("adminTotal").textContent = String(currentStudentRows.length);
+  $("adminScored").textContent = String(currentStudentRows.filter(r => valueOf(r,["Score","score"],"") !== "").length);
+  $("adminStatus").textContent = "Showing " + currentStudentRows.length + " student record(s). Search is available below.";
+  renderStudentRows(currentStudentRows);
+}
 
-byId("logout").addEventListener("click", async () => {
-  const {error} = await supabaseClient.auth.signOut();
-  if (error) return alert(error.message);
+$("studentSearch").addEventListener("input",() => renderStudentRows(currentStudentRows));
+$("refreshStudents").addEventListener("click",loadAdminStudents);
+
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const email=$("loginEmail").value.trim(), password=$("loginPassword").value;
+  const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+  if(error) return showMessage(error.message);
+  showMessage("Login successful.",true);
+  await enterDashboard(data.user);
+});
+$("signupForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const name=$("signupName").value.trim(),email=$("signupEmail").value.trim();
+  const password=$("signupPassword").value,confirm=$("confirmPassword").value;
+  if(password.length<8) return showMessage("Password must contain at least 8 characters.");
+  if(password!==confirm) return showMessage("Passwords do not match.");
+  const {data,error}=await supabaseClient.auth.signUp({
+    email,password,options:{data:{full_name:name},emailRedirectTo:window.location.origin+window.location.pathname}
+  });
+  if(error) return showMessage(error.message);
+  if(data.session && data.user){showMessage("Account created successfully.",true);await enterDashboard(data.user);}
+  else showMessage("Registration successful. Check your email to confirm your account.",true);
+});
+$("googleLogin").addEventListener("click",async()=>{
+  const {error}=await supabaseClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+window.location.pathname}});
+  if(error) showMessage(error.message);
+});
+$("forgotPassword").addEventListener("click",async e=>{
+  e.preventDefault(); const email=$("loginEmail").value.trim();
+  if(!email) return showMessage("Enter your email address first.");
+  const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});
+  if(error) showMessage(error.message); else showMessage("Password reset instructions sent.",true);
+});
+$("logout").addEventListener("click",async()=>{
+  const {error}=await supabaseClient.auth.signOut();
+  if(error) return alert(error.message);
   showLogin();
 });
-
-async function checkSession() {
-  const {data, error} = await supabaseClient.auth.getSession();
-  if (error) return showMessage(error.message);
-  if (data.session?.user) await showDashboard(data.session.user);
-  else showLogin();
+async function checkSession(){
+  const {data,error}=await supabaseClient.auth.getSession();
+  if(error){showMessage(error.message);return;}
+  if(data.session?.user) await enterDashboard(data.session.user); else showLogin();
 }
 checkSession();
-
-supabaseClient.auth.onAuthStateChange((event, session) => {
-  if (session?.user) {
-    // Defer the profile query until after the auth callback completes.
-    setTimeout(() => showDashboard(session.user), 0);
-  } else {
-    showLogin();
-  }
+supabaseClient.auth.onAuthStateChange((event,session)=>{
+  if(event==="SIGNED_OUT"){showLogin();return;}
+  if(session?.user && event==="SIGNED_IN") enterDashboard(session.user);
 });
 </script>
 </body>
