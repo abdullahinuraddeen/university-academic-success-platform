@@ -23,7 +23,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .sidebar,.content{background:white;padding:17px;border-radius:12px;box-shadow:0 2px 10px #0001;min-width:0}
 .navbtn{background:#edf3f8;color:#24445e;text-align:left}.navbtn.active{background:#126b9b;color:white}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
-.card{padding:16px;background:#f6f9fc;border:1px solid #e1e8ef;border-radius:10px}
+.card{padding:16px;background:#f6f9fc;border:1px solid #e1e8ef;border-radius:10px}.dashboard-link{display:block;text-align:left;color:#243447;min-height:115px}.dashboard-link:hover{background:#e8f2f9;border:1px solid #126b9b}.dashboard-link h3{margin-top:0}
 .card h3{color:#124b75}.notice{padding:14px;background:#eef6fb;border-left:4px solid #126b9b;margin:15px 0;overflow-wrap:anywhere}
 .profile{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
 .profile div{background:#f5f8fb;padding:14px;border-radius:8px;overflow-wrap:anywhere}
@@ -86,11 +86,13 @@ th{background:#edf3f8;color:#124b75;position:sticky;top:0}
         <h2>Welcome, <span id="studentName">Student</span></h2>
         <p id="studentEmail"></p>
         <div class="notice" id="recordStatus">Your student login is active. Loading your academic record…</div>
-        <div class="cards">
-          <div class="card"><h3>My Profile</h3><p>View your student information.</p></div>
-          <div class="card"><h3>Courses</h3><p>Access your learning materials.</p></div>
-          <div class="card"><h3>Examinations</h3><p>View available examinations.</p></div>
-          <div class="card"><h3>Certificates</h3><p>View certificates issued to you.</p></div>
+        <div class="cards dashboard-cards">
+          <button type="button" class="card dashboard-link" data-page="profile"><h3>My Profile</h3><p>View your student information.</p></button>
+          <button type="button" class="card dashboard-link" data-page="courses"><h3>Courses &amp; Tutorials</h3><p>Open your courses and learning materials.</p></button>
+          <button type="button" class="card dashboard-link" data-page="research"><h3>Research PDFs</h3><p>Open research papers and academic PDFs.</p></button>
+          <button type="button" class="card dashboard-link" data-page="exams"><h3>Examinations</h3><p>View available examinations and results.</p></button>
+          <button type="button" class="card dashboard-link" data-page="semester"><h3>Semester Tracking</h3><p>View your academic progress.</p></button>
+          <button type="button" class="card dashboard-link" data-page="certificates"><h3>Certificates</h3><p>View certificates issued to you.</p></button>
         </div>
       </section>
       <section class="page hidden" id="page-profile">
@@ -241,6 +243,14 @@ document.querySelectorAll(".navbtn").forEach(button => {
     openPage(button.dataset.page);
     if (button.dataset.page === "admin") { loadAdminStudents(); loadAdminExams(); loadAdminExamResults(); }
     if (button.dataset.page === "exams") { loadStudentExams(); loadMyExamResults(); }
+  });
+});
+
+document.querySelectorAll(".dashboard-link").forEach(button => {
+  button.addEventListener("click", () => {
+    const page = button.dataset.page;
+    openPage(page);
+    if (page === "exams") { loadStudentExams(); loadMyExamResults(); }
   });
 });
 
