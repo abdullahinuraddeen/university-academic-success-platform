@@ -4,152 +4,264 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UASP Certificates</title>
+<title>UASP Certificate Centre</title>
+
 <style>
+* {
+  box-sizing: border-box;
+}
+
 body {
- margin:0;
- font-family:Arial,sans-serif;
- background:#f1f7f3;
- color:#26382d;
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f7f3;
+  color: #26382d;
 }
+
 header {
- background:#126b46;
- color:white;
- padding:22px;
- text-align:center;
+  background: #126b46;
+  color: white;
+  padding: 22px;
+  text-align: center;
 }
+
 main {
- max-width:750px;
- margin:25px auto;
- padding:15px;
+  max-width: 850px;
+  margin: 25px auto;
+  padding: 15px;
 }
+
 .card {
- background:white;
- padding:22px;
- border-radius:12px;
- margin-bottom:20px;
+  background: white;
+  padding: 22px;
+  border-radius: 12px;
+  margin-bottom: 20px;
 }
+
 input {
- width:95%;
- padding:12px;
- margin:8px 0;
- border:1px solid #ccc;
- border-radius:7px;
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0 15px;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  font-size: 15px;
 }
+
 button {
- background:#167b50;
- color:white;
- border:0;
- padding:13px 20px;
- border-radius:7px;
+  background: #167b50;
+  color: white;
+  border: 0;
+  padding: 13px 20px;
+  border-radius: 7px;
+  cursor: pointer;
+  margin: 5px;
 }
+
 .certificate {
- border:7px double #167b50;
- padding:30px 15px;
- text-align:center;
- background:#fffdf4;
- margin-top:20px;
+  border: 8px double #167b50;
+  padding: 35px 20px;
+  text-align: center;
+  background: #fffdf4;
+  margin-top: 20px;
+  min-height: 570px;
 }
+
 .certificate h1 {
- color:#126b46;
+  color: #126b46;
+  margin-top: 25px;
 }
+
+.certificate h2 {
+  color: #126b46;
+}
+
+.student-name {
+  font-size: 28px;
+  color: #167b50;
+  margin: 25px 0;
+}
+
+.signature {
+  width: 190px;
+  height: 85px;
+  object-fit: contain;
+  display: block;
+  margin: 10px auto 0;
+}
+
+.signature-error {
+  color: #a00000;
+  font-size: 12px;
+  display: none;
+}
+
 @media print {
- body {background:white;}
- header,.card,button {display:none;}
- .certificate {display:block;}
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+
+  body {
+    background: white;
+  }
+
+  header, .card, .no-print {
+    display: none !important;
+  }
+
+  main {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .certificate {
+    display: block;
+    margin: 0;
+    min-height: 175mm;
+    page-break-inside: avoid;
+  }
 }
 </style>
 </head>
+
 <body>
 
 <header>
-<h1>UASP CERTIFICATE CENTRE</h1>
-<p>Academic Achievement and Course Completion</p>
+  <h1>UASP CERTIFICATE CENTRE</h1>
+  <p>University Academic Success Platform</p>
+  <p>Academic Achievement and Course Completion</p>
 </header>
 
 <main>
 
-<div class="card">
-<h2>Generate Certificate Preview</h2>
+<div class="card no-print">
+  <h2>Generate Certificate Preview</h2>
 
-<label>Student Full Name</label>
-<input id="student" placeholder="Enter student name">
+  <label>Student Full Name</label>
+  <input id="student" placeholder="Enter student name">
 
-<label>University</label>
-<input id="university" placeholder="University name">
+  <label>University</label>
+  <input id="university" placeholder="University name">
 
-<label>Faculty</label>
-<input id="faculty" placeholder="Faculty">
+  <label>Faculty</label>
+  <input id="faculty" placeholder="Faculty">
 
-<label>Course</label>
-<input id="course" placeholder="Course title">
+  <label>Course</label>
+  <input id="course" placeholder="Course title">
 
-<label>Semester</label>
-<input id="semester" placeholder="First or Second Semester">
+  <label>Semester</label>
+  <input id="semester" placeholder="First or Second Semester">
 
-<label>Examination Score (%)</label>
-<input id="score" type="number" min="0" max="100">
+  <label>Examination Score (%)</label>
+  <input id="score" type="number" min="0" max="100"
+         placeholder="Enter score">
 
-<button onclick="generate()">Generate Certificate</button>
+  <button onclick="generateCertificate()">
+    Generate Certificate
+  </button>
 </div>
 
 <div id="certificate" class="certificate">
-<h2>UNIVERSITY ACADEMIC SUCCESS PLATFORM</h2>
-<h1>CERTIFICATE OF ACHIEVEMENT</h1>
-<p>This certificate is presented to</p>
-<h2 id="name">Student Name</h2>
-<p>For successfully completing</p>
-<h3 id="courseName">Course Title</h3>
-<p id="details">University | Faculty | Semester</p>
-<p id="date"></p>
-<p>Administrator</p>
- 
-<img src="./Signature" alt="Administrator Signature"
-     style="width:190px;height:75px;object-fit:contain;display:block;margin:12px auto;">
- 
-<p>Official Signature</p>
-<h3>Abdullahi Nuraddeen</h3>
-<p>Certificate No: <span id="certNo">Pending</span></p>
+
+  <h2>UNIVERSITY ACADEMIC SUCCESS PLATFORM</h2>
+
+  <h1>CERTIFICATE OF ACHIEVEMENT</h1>
+
+  <p>This certificate is proudly presented to</p>
+
+  <h2 class="student-name" id="name">
+    Student Name
+  </h2>
+
+  <p>For successfully completing the course</p>
+
+  <h2 id="courseName">Course Title</h2>
+
+  <p id="details">
+    University | Faculty | Semester
+  </p>
+
+  <p id="scoreText">Examination Score: Pending</p>
+
+  <p id="date">Date: Pending</p>
+
+  <br>
+
+  <p>Administrator's Signature</p>
+
+  <img
+    id="adminSignature"
+    class="signature"
+    src="https://abdullahinuraddeen.github.io/university-academic-success-platform/signature.png"
+    alt="Administrator Signature"
+    onerror="this.style.display='none'; document.getElementById('signatureError').style.display='block';"
+  >
+
+  <p id="signatureError" class="signature-error">
+    Signature image could not be loaded. Please check signature.png.
+  </p>
+
+  <p>Abdullahi Nuraddeen</p>
+  <p><strong>Administrator</strong></p>
+
+  <hr>
+
+  <p>
+    Certificate Number:
+    <strong id="certNo">Pending</strong>
+  </p>
+
 </div>
 
-<div class="card">
-<button onclick="window.print()">Print / Save as PDF</button>
+<div class="card no-print">
+  <button onclick="window.print()">
+    Print / Save as PDF
+  </button>
 </div>
 
 </main>
 
 <script>
-function generate() {
- const name = document.getElementById("student").value;
- const university = document.getElementById("university").value;
- const faculty = document.getElementById("faculty").value;
- const course = document.getElementById("course").value;
- const semester = document.getElementById("semester").value;
- const score = Number(document.getElementById("score").value);
+function generateCertificate() {
 
- if (!name || !university || !faculty || !course ||
-     !semester || document.getElementById("score").value === "") {
-  alert("Please complete all fields.");
-  return;
- }
+  const name = document.getElementById("student").value.trim();
+  const university = document.getElementById("university").value.trim();
+  const faculty = document.getElementById("faculty").value.trim();
+  const course = document.getElementById("course").value.trim();
+  const semester = document.getElementById("semester").value.trim();
+  const scoreInput = document.getElementById("score").value;
 
- if (score < 60 || score > 100) {
-  alert("Certificate requires a score of at least 60%.");
-  return;
- }
+  if (!name || !university || !faculty ||
+      !course || !semester || scoreInput === "") {
 
- document.getElementById("name").textContent = name;
- document.getElementById("courseName").textContent = course;
- document.getElementById("details").textContent =
- university + " | " + faculty + " | " + semester;
+    alert("Please complete all fields.");
+    return;
+  }
 
- document.getElementById("date").textContent =
- "Date: " + new Date().toLocaleDateString();
+  const score = Number(scoreInput);
 
- document.getElementById("certNo").textContent =
- "UASP-" + Date.now();
+  if (!Number.isFinite(score) || score < 60 || score > 100) {
+    alert("Certificate requires a score between 60% and 100%.");
+    return;
+  }
 
- alert("Certificate preview generated. Official verification will be connected to the administrator database.");
+  document.getElementById("name").textContent = name;
+  document.getElementById("courseName").textContent = course;
+
+  document.getElementById("details").textContent =
+    university + " | " + faculty + " | " + semester;
+
+  document.getElementById("scoreText").textContent =
+    "Examination Score: " + score + "%";
+
+  document.getElementById("date").textContent =
+    "Date: " + new Date().toLocaleDateString();
+
+  document.getElementById("certNo").textContent =
+    "UASP-" + Date.now();
+
+  alert("Certificate preview generated successfully.");
 }
 </script>
 
