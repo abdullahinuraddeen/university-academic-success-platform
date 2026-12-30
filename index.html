@@ -37,7 +37,7 @@ th{background:#edf3f8;color:#124b75;position:sticky;top:0}
 .admin-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .admin-tools input{flex:1;min-width:190px}
 .stat{font-size:26px;font-weight:bold;color:#124b75}
-.admin-label{display:inline-block;background:#e4f5eb;color:#17653a;padding:6px 10px;border-radius:20px;font-size:13px}
+.admin-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;background:#f6f9fc;padding:14px;border-radius:10px;margin:14px 0}.admin-form input{margin:0}.admin-label{display:inline-block;background:#e4f5eb;color:#17653a;padding:6px 10px;border-radius:20px;font-size:13px}
 @media(max-width:700px){.layout{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:1fr 1fr;gap:5px}.navbtn{margin:3px 0}.header h1{font-size:23px}}
 </style>
 </head>
@@ -123,7 +123,21 @@ th{background:#edf3f8;color:#124b75;position:sticky;top:0}
       <section class="page hidden" id="page-admin">
         <h2>Administrator Dashboard</h2>
         <p><span class="admin-label">Authorised administrator</span></p>
-        <div class="notice">Student records below are read-only in this version. Use the Supabase table editor to make approved changes. Never share your Supabase secret or service-role key.</div>
+        <div class="notice">Only the authorised administrator can add or edit student records. Never share your Supabase secret or service-role key.</div>
+        <h3 id="studentFormHeading">Add a student</h3>
+        <form id="studentForm" class="admin-form">
+          <input id="editStudentName" placeholder="Student full name" required>
+          <input id="editStudentEmail" type="email" placeholder="Student email" required>
+          <input id="editStudentUniversity" placeholder="University" required>
+          <input id="editStudentFaculty" placeholder="Faculty" required>
+          <input id="editStudentDepartment" placeholder="Department" required>
+          <input id="editStudentLevel" type="number" min="100" step="100" placeholder="Level (e.g. 100)" required>
+          <input id="editStudentScore" type="number" min="0" placeholder="Score" value="0" required>
+          <input id="editStudentSemester" placeholder="Semester (e.g. First Semester)">
+          <button type="submit" class="green" id="saveStudentButton">Add student</button>
+          <button type="button" id="cancelStudentEdit" class="red">Clear / Cancel edit</button>
+        </form>
+        <p id="studentFormMessage" class="message" role="status"></p>
         <div class="cards">
           <div class="card"><h3>Registered student records</h3><div class="stat" id="adminTotal">—</div></div>
           <div class="card"><h3>Records with scores</h3><div class="stat" id="adminScored">—</div></div>
@@ -135,8 +149,8 @@ th{background:#edf3f8;color:#124b75;position:sticky;top:0}
         <p id="adminStatus" class="notice">Loading student records…</p>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Student ID</th><th>Name</th><th>Email</th><th>University</th><th>Faculty</th><th>Department</th><th>Level</th><th>Score</th></tr></thead>
-            <tbody id="studentTableBody"><tr><td colspan="8">Loading…</td></tr></tbody>
+            <thead><tr><th>Student ID</th><th>Name</th><th>Email</th><th>University</th><th>Faculty</th><th>Department</th><th>Level</th><th>Score</th><th>Action</th></tr></thead>
+            <tbody id="studentTableBody"><tr><td colspan="9">Loading…</td></tr></tbody>
           </table>
         </div>
       </section>
@@ -271,7 +285,7 @@ function renderStudentRows(rows) {
   body.replaceChildren();
   if (!filtered.length) {
     const tr = document.createElement("tr"), td = document.createElement("td");
-    td.colSpan = 8; td.textContent = term ? "No matching student records." : "No student records found.";
+    td.colSpan = 9; td.textContent = term ? "No matching student records." : "No student records found.";
     tr.appendChild(td); body.appendChild(tr); return;
   }
   filtered.forEach(row => {
@@ -287,18 +301,23 @@ function renderStudentRows(rows) {
       valueOf(row,["Score","score"],"—")
     ];
     cells.forEach(text => { const td=document.createElement("td"); td.textContent=text; tr.appendChild(td); });
+    const actionCell=document.createElement("td");
+    const editButton=document.createElement("button");
+    editButton.type="button"; editButton.textContent="Edit"; editButton.style.width="auto";
+    editButton.addEventListener("click",()=>startStudentEdit(row));
+    actionCell.appendChild(editButton); tr.appendChild(actionCell);
     body.appendChild(tr);
   });
 }
 async function loadAdminStudents() {
   if (!isAdmin) return;
   $("adminStatus").textContent = "Loading student records…";
-  $("studentTableBody").innerHTML = '<tr><td colspan="8">Loading…</td></tr>';
+  $("studentTableBody").innerHTML = '<tr><td colspan="9">Loading…</td></tr>';
   const {data,error} = await supabaseClient.from("Student").select("*").order("created_at",{ascending:false});
   if (error) {
     console.error("Admin student list:",error);
     $("adminStatus").textContent = "Could not load records: " + error.message + ". Check the Student table SELECT policy.";
-    $("studentTableBody").innerHTML = '<tr><td colspan="8">Unable to load records.</td></tr>';
+    $("studentTableBody").innerHTML = '<tr><td colspan="9">Unable to load records.</td></tr>';
     $("adminTotal").textContent = "—"; $("adminScored").textContent = "—";
     return;
   }
@@ -308,6 +327,72 @@ async function loadAdminStudents() {
   $("adminStatus").textContent = "Showing " + currentStudentRows.length + " student record(s). Search is available below.";
   renderStudentRows(currentStudentRows);
 }
+
+
+let editingStudent = null;
+function setStudentFormMessage(message, ok=false) {
+  $("studentFormMessage").textContent=message;
+  $("studentFormMessage").style.color=ok?"green":"red";
+}
+function resetStudentForm() {
+  editingStudent=null;
+  $("studentForm").reset();
+  $("editStudentScore").value="0";
+  $("studentFormHeading").textContent="Add a student";
+  $("saveStudentButton").textContent="Add student";
+  setStudentFormMessage("");
+}
+function startStudentEdit(row) {
+  editingStudent=row;
+  $("editStudentName").value=valueOf(row,["Name","name"],"");
+  $("editStudentEmail").value=valueOf(row,["email","Email"],"");
+  $("editStudentUniversity").value=valueOf(row,["University"],"");
+  $("editStudentFaculty").value=valueOf(row,["Faculty"],"");
+  $("editStudentDepartment").value=valueOf(row,["Department"],"");
+  $("editStudentLevel").value=valueOf(row,["level","Level"],"");
+  $("editStudentScore").value=valueOf(row,["Score","score"],"0");
+  $("editStudentSemester").value=valueOf(row,["Semester","semester"],"");
+  $("studentFormHeading").textContent="Edit student record";
+  $("saveStudentButton").textContent="Save changes";
+  setStudentFormMessage("Editing " + valueOf(row,["Name","name"],"student") + ".");
+  $("studentFormHeading").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("cancelStudentEdit").addEventListener("click",resetStudentForm);
+$("studentForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!isAdmin) return setStudentFormMessage("Administrator access is required.");
+  const email=$("editStudentEmail").value.trim().toLowerCase();
+  const record={
+    "Name":$("editStudentName").value.trim(),
+    "email":email,
+    "University":$("editStudentUniversity").value.trim(),
+    "Faculty":$("editStudentFaculty").value.trim(),
+    "Department":$("editStudentDepartment").value.trim(),
+    "level":Number($("editStudentLevel").value),
+    "Score":Number($("editStudentScore").value),
+    "Semester":$("editStudentSemester").value.trim() || null
+  };
+  if(!Number.isFinite(record.level)||!Number.isFinite(record.Score)||record.Score<0) return setStudentFormMessage("Enter a valid level and non-negative score.");
+  let result;
+  if(editingStudent) {
+    const studentId=editingStudent.id;
+    if(studentId===undefined || studentId===null) return setStudentFormMessage("This row has no database id, so it cannot be safely edited. Check the Student table id column.");
+    result=await supabaseClient.from("Student").update(record).eq("id",studentId).select("id");
+  } else {
+    const existing=await supabaseClient.from("Student").select("id").ilike("email",email).limit(1);
+    if(existing.error) return setStudentFormMessage(existing.error.message);
+    if(existing.data?.length) return setStudentFormMessage("A student with this email already exists. Use Edit instead.");
+    record["Student id"]="STU-"+Date.now().toString(36).toUpperCase();
+    result=await supabaseClient.from("Student").insert(record).select("id");
+  }
+  if(result.error) {
+    console.error("Save student:",result.error);
+    return setStudentFormMessage("Could not save student: "+result.error.message);
+  }
+  setStudentFormMessage(editingStudent?"Student record updated successfully.":"Student added successfully.",true);
+  resetStudentForm();
+  await loadAdminStudents();
+});
 
 $("studentSearch").addEventListener("input",() => renderStudentRows(currentStudentRows));
 $("refreshStudents").addEventListener("click",loadAdminStudents);
