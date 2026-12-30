@@ -109,7 +109,18 @@ th{background:#edf3f8;color:#124b75;position:sticky;top:0}
       </section>
       <section class="page hidden" id="page-courses"><h2>Courses and Tutorials</h2><div class="empty"><h3>Learning Centre</h3><p>Your courses, video tutorials and learning materials will appear here when published by the administrator.</p></div></section>
       <section class="page hidden" id="page-research"><h2>Research PDF Library</h2><div class="empty"><h3>Research Resources</h3><p>Research papers, academic notes and PDF documents will be available here after publication.</p></div></section>
-      <section class="page hidden" id="page-exams"><h2>Examinations and Results</h2><div class="empty"><h3>Online Examination Centre</h3><p>Your available examinations and examination results will appear here when the examination system is connected.</p></div></section>
+      <section class="page hidden" id="page-exams">
+        <h2>Online Examination Centre</h2>
+        <div class="notice">Choose a published examination to answer its multiple-choice questions. Your score will be calculated automatically when you submit.</div>
+        <div id="availableExams" class="cards"><div class="empty">Loading examinations…</div></div>
+        <div id="takeExamPanel" class="hidden">
+          <h3 id="takingExamTitle"></h3><p id="takingExamInfo"></p>
+          <form id="takeExamForm"></form>
+          <p id="examSubmitMessage" class="message" role="status"></p>
+        </div>
+        <h3>My examination results</h3>
+        <div class="table-wrap"><table><thead><tr><th>Examination</th><th>Course</th><th>Score</th><th>Total</th><th>Percentage</th><th>Submitted</th></tr></thead><tbody id="myResultsBody"><tr><td colspan="6">Loading results…</td></tr></tbody></table></div>
+      </section>
       <section class="page hidden" id="page-semester">
         <h2>Semester Tracking</h2>
         <div class="profile">
@@ -124,6 +135,36 @@ th{background:#edf3f8;color:#124b75;position:sticky;top:0}
         <h2>Administrator Dashboard</h2>
         <p><span class="admin-label">Authorised administrator</span></p>
         <div class="notice">Only the authorised administrator can add or edit student records. Never share your Supabase secret or service-role key.</div>
+        <hr>
+        <h2>Examination Management</h2>
+        <p>Create an examination, add multiple-choice questions, then publish it for students.</p>
+        <form id="examForm" class="admin-form">
+          <input id="examTitle" placeholder="Examination title" required>
+          <input id="examCourse" placeholder="Course code / course name" required>
+          <input id="examDuration" type="number" min="1" value="30" placeholder="Duration in minutes" required>
+          <input id="examDescription" placeholder="Description (optional)">
+          <button type="submit" class="green">Create examination</button>
+        </form>
+        <p id="examAdminMessage" class="message" role="status"></p>
+        <label for="questionExamSelect"><b>Select examination to add questions:</b></label>
+        <select id="questionExamSelect" style="width:100%;padding:12px;margin:8px 0;border:1px solid #bbb;border-radius:7px"><option value="">Load an examination first</option></select>
+        <form id="questionForm" class="admin-form">
+          <input id="questionText" placeholder="Question" required style="grid-column:1/-1">
+          <input id="optionA" placeholder="Option A" required>
+          <input id="optionB" placeholder="Option B" required>
+          <input id="optionC" placeholder="Option C" required>
+          <input id="optionD" placeholder="Option D" required>
+          <select id="correctOption" required style="padding:12px;border:1px solid #bbb;border-radius:7px">
+            <option value="">Correct answer</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+          </select>
+          <button type="submit" class="green">Add question</button>
+        </form>
+        <div class="admin-tools"><button type="button" id="refreshExams" style="width:auto">Refresh examinations</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Examination</th><th>Course</th><th>Duration</th><th>Questions</th><th>Status</th><th>Action</th></tr></thead><tbody id="adminExamsBody"><tr><td colspan="6">Loading…</td></tr></tbody></table></div>
+        <h3>Student examination results</h3>
+        <button type="button" id="refreshExamResults" style="width:auto">Refresh results</button>
+        <div class="table-wrap"><table><thead><tr><th>Student email</th><th>Examination ID</th><th>Score</th><th>Total</th><th>Percentage</th><th>Submitted</th></tr></thead><tbody id="adminExamResultsBody"><tr><td colspan="6">Loading…</td></tr></tbody></table></div>
+        <hr>
         <h3 id="studentFormHeading">Add a student</h3>
         <form id="studentForm" class="admin-form">
           <input id="editStudentName" placeholder="Student full name" required>
@@ -198,7 +239,8 @@ document.querySelectorAll(".navbtn").forEach(button => {
   button.addEventListener("click", () => {
     if (button.dataset.page === "admin" && !isAdmin) return;
     openPage(button.dataset.page);
-    if (button.dataset.page === "admin") loadAdminStudents();
+    if (button.dataset.page === "admin") { loadAdminStudents(); loadAdminExams(); loadAdminExamResults(); }
+    if (button.dataset.page === "exams") { loadStudentExams(); loadMyExamResults(); }
   });
 });
 
@@ -266,6 +308,7 @@ function showDashboard(user) {
   loadStudentRecord(user);
 }
 async function enterDashboard(user) {
+  currentUser = user;
   showDashboard(user);
   isAdmin = await checkAdmin(user);
   if (isAdmin) {
@@ -393,6 +436,207 @@ $("studentForm").addEventListener("submit",async e=>{
   resetStudentForm();
   await loadAdminStudents();
 });
+
+
+// ---------------- Examination system ----------------
+let currentUser = null;
+let activeExam = null;
+let activeQuestions = [];
+
+function safeCell(row, keys, fallback="—") { return valueOf(row, keys, fallback); }
+function setExamAdminMessage(message, ok=false) {
+  $("examAdminMessage").textContent = message;
+  $("examAdminMessage").style.color = ok ? "green" : "red";
+}
+async function loadAdminExams() {
+  if (!isAdmin) return;
+  const body = $("adminExamsBody");
+  body.innerHTML = '<tr><td colspan="6">Loading…</td></tr>';
+  const {data: exams, error} = await supabaseClient.from("exams").select("*").order("created_at",{ascending:false});
+  if (error) {
+    body.innerHTML = '<tr><td colspan="6">Could not load examinations: '+escapeHtml(error.message)+'</td></tr>';
+    return;
+  }
+  const select = $("questionExamSelect");
+  select.replaceChildren(new Option("Select examination",""));
+  (exams || []).forEach(exam => select.add(new Option(exam.title+" — "+exam.course, String(exam.id))));
+  body.replaceChildren();
+  if (!exams?.length) {
+    body.innerHTML = '<tr><td colspan="6">No examinations created yet.</td></tr>';
+    return;
+  }
+  for (const exam of exams) {
+    const {count} = await supabaseClient.from("exam_questions").select("id",{count:"exact",head:true}).eq("exam_id",exam.id);
+    const tr=document.createElement("tr");
+    [exam.title,exam.course,String(exam.duration_minutes)+" min",String(count ?? 0),exam.is_published?"Published":"Draft"].forEach(v=>{
+      const td=document.createElement("td");td.textContent=v;tr.appendChild(td);
+    });
+    const td=document.createElement("td");
+    const button=document.createElement("button");
+    button.type="button";button.style.width="auto";
+    button.textContent=exam.is_published?"Unpublish":"Publish";
+    button.addEventListener("click",()=>toggleExamPublished(exam));
+    td.appendChild(button);tr.appendChild(td);body.appendChild(tr);
+  }
+}
+function escapeHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+async function toggleExamPublished(exam) {
+  const {error}=await supabaseClient.from("exams").update({is_published:!exam.is_published}).eq("id",exam.id);
+  if(error) return setExamAdminMessage("Could not change publication: "+error.message);
+  setExamAdminMessage("Examination publication status updated.",true);
+  await loadAdminExams();
+}
+$("examForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!isAdmin) return setExamAdminMessage("Administrator access is required.");
+  const record={
+    title:$("examTitle").value.trim(),
+    course:$("examCourse").value.trim(),
+    duration_minutes:Number($("examDuration").value),
+    description:$("examDescription").value.trim() || null,
+    is_published:false
+  };
+  if(!record.title || !record.course || !Number.isInteger(record.duration_minutes) || record.duration_minutes<1)
+    return setExamAdminMessage("Enter an examination title, course and valid duration.");
+  const {data,error}=await supabaseClient.from("exams").insert(record).select("id").single();
+  if(error) return setExamAdminMessage("Could not create examination: "+error.message);
+  $("examForm").reset();$("examDuration").value="30";
+  setExamAdminMessage("Examination created. Select it below and add questions before publishing.",true);
+  await loadAdminExams();
+  $("questionExamSelect").value=String(data.id);
+});
+$("questionForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!isAdmin) return setExamAdminMessage("Administrator access is required.");
+  const examId=$("questionExamSelect").value;
+  if(!examId) return setExamAdminMessage("Select an examination first.");
+  const q={
+    exam_id:Number(examId),question_text:$("questionText").value.trim(),
+    option_a:$("optionA").value.trim(),option_b:$("optionB").value.trim(),
+    option_c:$("optionC").value.trim(),option_d:$("optionD").value.trim()
+  };
+  const {data:existing}=await supabaseClient.from("exam_questions").select("id").eq("exam_id",q.exam_id);
+  q.question_order=(existing?.length||0)+1;
+  const {data,error}=await supabaseClient.from("exam_questions").insert(q).select("id").single();
+  if(error) return setExamAdminMessage("Could not add question: "+error.message);
+  const {error:keyError}=await supabaseClient.from("exam_answer_key").insert({
+    question_id:data.id,correct_option:$("correctOption").value
+  });
+  if(keyError) {
+    await supabaseClient.from("exam_questions").delete().eq("id",data.id);
+    return setExamAdminMessage("Question was not saved because its answer key failed: "+keyError.message);
+  }
+  $("questionForm").reset();
+  setExamAdminMessage("Question and private answer key saved successfully.",true);
+  await loadAdminExams();
+});
+$("refreshExams").addEventListener("click",loadAdminExams);
+$("refreshExamResults").addEventListener("click",loadAdminExamResults);
+
+async function loadStudentExams() {
+  const holder=$("availableExams");
+  holder.innerHTML='<div class="empty">Loading available examinations…</div>';
+  const {data,error}=await supabaseClient.from("exams").select("id,title,course,description,duration_minutes").eq("is_published",true).order("created_at",{ascending:false});
+  if(error){holder.textContent="Could not load examinations: "+error.message;return;}
+  holder.replaceChildren();
+  if(!data?.length){holder.innerHTML='<div class="empty">No examinations are currently available.</div>';return;}
+  data.forEach(exam=>{
+    const card=document.createElement("div");card.className="card";
+    const h=document.createElement("h3");h.textContent=exam.title;
+    const p=document.createElement("p");p.textContent=exam.course+" • "+exam.duration_minutes+" minutes";
+    const desc=document.createElement("p");desc.textContent=exam.description||"";
+    const btn=document.createElement("button");btn.type="button";btn.textContent="Start examination";
+    btn.addEventListener("click",()=>startExam(exam));
+    card.append(h,p,desc,btn);holder.appendChild(card);
+  });
+}
+async function startExam(exam) {
+  if(!currentUser) return;
+  const {data,error}=await supabaseClient.from("exam_questions")
+    .select("id,question_text,option_a,option_b,option_c,option_d,question_order")
+    .eq("exam_id",exam.id).order("question_order");
+  if(error){$("examSubmitMessage").textContent="Could not load questions: "+error.message;return;}
+  if(!data?.length){$("examSubmitMessage").textContent="This examination has no questions yet.";return;}
+  activeExam=exam;activeQuestions=data;
+  $("takeExamPanel").classList.remove("hidden");
+  $("takingExamTitle").textContent=exam.title;
+  $("takingExamInfo").textContent=exam.course+" | "+data.length+" questions | "+exam.duration_minutes+" minutes";
+  const form=$("takeExamForm");form.replaceChildren();
+  data.forEach((q,index)=>{
+    const field=document.createElement("fieldset");
+    field.style.cssText="border:1px solid #dce5ed;border-radius:9px;padding:14px;margin:12px 0";
+    const legend=document.createElement("legend");legend.textContent=(index+1)+". "+q.question_text;
+    field.appendChild(legend);
+    ["A","B","C","D"].forEach(letter=>{
+      const label=document.createElement("label");
+      label.style.cssText="display:block;padding:8px;cursor:pointer";
+      const radio=document.createElement("input");
+      radio.type="radio";radio.name="question_"+q.id;radio.value=letter;radio.required=true;
+      radio.style.width="auto";radio.style.margin="0 9px 0 0";
+      label.append(radio,document.createTextNode(letter+". "+q["option_"+letter.toLowerCase()]));
+      field.appendChild(label);
+    });
+    form.appendChild(field);
+  });
+  const submit=document.createElement("button");submit.type="submit";submit.className="green";submit.textContent="Submit examination";
+  form.appendChild(submit);
+  $("examSubmitMessage").textContent="";
+  $("takeExamPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("takeExamForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!activeExam || !currentUser) return;
+  const answers={};
+  for(const q of activeQuestions){
+    const chosen=document.querySelector('input[name="question_'+q.id+'"]:checked');
+    if(!chosen){$("examSubmitMessage").textContent="Please answer every question before submitting.";return;}
+    answers[String(q.id)]=chosen.value;
+  }
+  const submitButton=$("takeExamForm").querySelector('button[type="submit"]');
+  submitButton.disabled=true;submitButton.textContent="Submitting…";
+  const {data,error}=await supabaseClient.rpc("submit_exam",{p_exam_id:activeExam.id,p_answers:answers});
+  submitButton.disabled=false;submitButton.textContent="Submit examination";
+  if(error){$("examSubmitMessage").textContent="Submission failed: "+error.message;return;}
+  const result=Array.isArray(data)?data[0]:data;
+  $("examSubmitMessage").style.color="green";
+  $("examSubmitMessage").textContent="Submitted successfully. Your score: "+result.score+"/"+result.total_questions+" ("+result.percentage+"%).";
+  $("takeExamPanel").classList.add("hidden");activeExam=null;activeQuestions=[];
+  await loadMyExamResults();
+});
+async function loadMyExamResults() {
+  if(!currentUser)return;
+  const {data,error}=await supabaseClient.from("exam_attempts")
+    .select("exam_id,score,total_questions,percentage,submitted_at")
+    .eq("user_id",currentUser.id).order("submitted_at",{ascending:false});
+  const body=$("myResultsBody");body.replaceChildren();
+  if(error){body.innerHTML='<tr><td colspan="6">Could not load results: '+escapeHtml(error.message)+'</td></tr>';return;}
+  if(!data?.length){body.innerHTML='<tr><td colspan="6">No examination results yet.</td></tr>';return;}
+  for(const r of data){
+    const {data:exam}=await supabaseClient.from("exams").select("title,course").eq("id",r.exam_id).maybeSingle();
+    const tr=document.createElement("tr");
+    [exam?.title||("Exam "+r.exam_id),exam?.course||"—",r.score,r.total_questions,r.percentage+"%",new Date(r.submitted_at).toLocaleString()].forEach(v=>{
+      const td=document.createElement("td");td.textContent=v;tr.appendChild(td);
+    });body.appendChild(tr);
+  }
+}
+async function loadAdminExamResults() {
+  if(!isAdmin)return;
+  const body=$("adminExamResultsBody");
+  body.innerHTML='<tr><td colspan="6">Loading…</td></tr>';
+  const {data,error}=await supabaseClient.from("exam_attempts").select("*").order("submitted_at",{ascending:false});
+  if(error){body.innerHTML='<tr><td colspan="6">Could not load results: '+escapeHtml(error.message)+'</td></tr>';return;}
+  body.replaceChildren();
+  if(!data?.length){body.innerHTML='<tr><td colspan="6">No examination submissions yet.</td></tr>';return;}
+  data.forEach(r=>{
+    const tr=document.createElement("tr");
+    [r.student_email,r.exam_id,r.score,r.total_questions,r.percentage+"%",new Date(r.submitted_at).toLocaleString()].forEach(v=>{
+      const td=document.createElement("td");td.textContent=v;tr.appendChild(td);
+    });body.appendChild(tr);
+  });
+}
+// ---------------- End examination system ----------------
 
 $("studentSearch").addEventListener("input",() => renderStudentRows(currentStudentRows));
 $("refreshStudents").addEventListener("click",loadAdminStudents);
