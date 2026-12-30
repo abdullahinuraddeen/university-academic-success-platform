@@ -9,72 +9,135 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* { box-sizing: border-box; }
-
-body {
-  font-family: Arial, sans-serif;
-  background: #edf3f8;
-  margin: 0;
-  padding: 15px;
-  color: #243447;
+*{box-sizing:border-box}
+body{
+ font-family:Arial,sans-serif;
+ background:#edf3f8;
+ margin:0;
+ color:#243447;
 }
-
-.container {
-  max-width: 520px;
-  margin: 25px auto;
-  background: white;
-  padding: 25px;
-  border-radius: 12px;
-  box-shadow: 0 3px 15px #0002;
+.container{max-width:1100px;margin:20px auto;padding:15px}
+.auth{
+ max-width:520px;
+ margin:30px auto;
+ background:white;
+ padding:25px;
+ border-radius:12px;
+ box-shadow:0 3px 15px #0002;
 }
-
-h1, h2 { text-align: center; color: #124b75; }
-
-input, button {
-  width: 100%;
-  padding: 13px;
-  margin: 8px 0;
-  border-radius: 6px;
-  font-size: 16px;
+h1,h2{color:#124b75}
+.auth h1,.auth h2{text-align:center}
+input,button{
+ width:100%;
+ padding:13px;
+ margin:8px 0;
+ border-radius:7px;
+ font-size:16px;
 }
-
-input { border: 1px solid #bbb; }
-
-button {
-  background: #126b9b;
-  color: white;
-  border: none;
-  cursor: pointer;
+input{border:1px solid #bbb}
+button{
+ background:#126b9b;
+ color:white;
+ border:0;
+ cursor:pointer;
 }
-
-.google { background: #333; }
-.green { background: #21834c; }
-.red { background: #b52d2d; }
-
-.hidden { display: none; }
-
-.message {
-  text-align: center;
-  overflow-wrap: anywhere;
+.google{background:#333}
+.green{background:#21834c}
+.red{background:#b52d2d}
+.hidden{display:none!important}
+.message{text-align:center;overflow-wrap:anywhere}
+a{color:#126b9b}
+.header{
+ background:#124b75;
+ color:white;
+ padding:20px;
+ border-radius:12px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+ flex-wrap:wrap;
 }
-
-a { color: #126b9b; cursor: pointer; }
+.header h1{color:white;margin:0}
+.header p{margin-bottom:0}
+.logout{width:auto;background:#b52d2d}
+.layout{
+ display:grid;
+ grid-template-columns:220px 1fr;
+ gap:18px;
+ margin-top:18px;
+}
+.sidebar,.content{
+ background:white;
+ padding:17px;
+ border-radius:12px;
+ box-shadow:0 2px 10px #0001;
+}
+.navbtn{
+ background:#edf3f8;
+ color:#24445e;
+ text-align:left;
+}
+.navbtn.active{
+ background:#126b9b;
+ color:white;
+}
+.cards{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+ gap:12px;
+}
+.card{
+ padding:16px;
+ background:#f6f9fc;
+ border:1px solid #e1e8ef;
+ border-radius:10px;
+}
+.card h3{color:#124b75}
+.notice{
+ padding:14px;
+ background:#eef6fb;
+ border-left:4px solid #126b9b;
+ margin:15px 0;
+}
+.profile{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+ gap:12px;
+}
+.profile div{
+ background:#f5f8fb;
+ padding:14px;
+ border-radius:8px;
+ overflow-wrap:anywhere;
+}
+.profile small{display:block;color:#647587;margin-bottom:6px}
+.empty{
+ text-align:center;
+ background:#f5f8fb;
+ padding:25px;
+ border-radius:10px;
+}
+.footer{text-align:center;margin:25px;color:#667}
+@media(max-width:700px){
+ .layout{grid-template-columns:1fr}
+ .sidebar{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+ .navbtn{margin:3px 0}
+}
 </style>
 </head>
 
 <body>
 
-<div class="container">
+<!-- LOGIN AND REGISTRATION -->
+
+<div class="auth" id="authSection">
 
 <h1>University Academy Session</h1>
 
 <p style="text-align:center">
 Helping Learners Move From Courses to Practical Skill Mastery
 </p>
-
-<!-- STUDENT AUTHENTICATION -->
-
-<div id="authSection">
 
 <h2>Student Login</h2>
 
@@ -129,29 +192,263 @@ Create Account
 
 <!-- STUDENT DASHBOARD -->
 
-<div id="dashboard" class="hidden">
+<div class="container hidden" id="dashboard">
 
-<h2>Student Dashboard</h2>
+<div class="header">
 
-<p>Welcome, <strong id="studentName"></strong></p>
+<div>
+<h1>University Academy Session</h1>
+<p>Student Academic Dashboard</p>
+</div>
 
-<p>Email: <span id="studentEmail"></span></p>
+<button class="logout" id="logout">Logout</button>
 
-<hr>
+</div>
 
-<h3>Academic Learning Platform</h3>
+<div class="layout">
 
-<p>Your student account is active.</p>
+<!-- MENU -->
 
-<button id="logout" class="red">Logout</button>
+<div class="sidebar">
 
+<button class="navbtn active" data-page="overview">
+Dashboard
+</button>
+
+<button class="navbtn" data-page="profile">
+My Profile
+</button>
+
+<button class="navbtn" data-page="courses">
+Courses & Tutorials
+</button>
+
+<button class="navbtn" data-page="research">
+Research PDFs
+</button>
+
+<button class="navbtn" data-page="exams">
+Examinations
+</button>
+
+<button class="navbtn" data-page="semester">
+Semester Tracking
+</button>
+
+<button class="navbtn" data-page="certificates">
+Certificates
+</button>
+
+</div>
+
+<!-- MAIN CONTENT -->
+
+<div class="content">
+
+<!-- OVERVIEW -->
+
+<section class="page" id="page-overview">
+
+<h2>Welcome, <span id="studentName">Student</span></h2>
+
+<p id="studentEmail"></p>
+
+<div class="notice">
+Your student login is active. Welcome to your academic learning platform.
+</div>
+
+<div class="cards">
+
+<div class="card">
+<h3>My Profile</h3>
+<p>View your student information.</p>
+</div>
+
+<div class="card">
+<h3>Courses</h3>
+<p>Access your learning materials.</p>
+</div>
+
+<div class="card">
+<h3>Examinations</h3>
+<p>View available examinations.</p>
+</div>
+
+<div class="card">
+<h3>Certificates</h3>
+<p>View certificates issued to you.</p>
+</div>
+
+</div>
+
+</section>
+
+<!-- PROFILE -->
+
+<section class="page hidden" id="page-profile">
+
+<h2>My Student Profile</h2>
+
+<div class="profile">
+
+<div>
+<small>Full Name</small>
+<b id="profileName">Not provided</b>
+</div>
+
+<div>
+<small>Student ID</small>
+<b>Not assigned</b>
+</div>
+
+<div>
+<small>Email Address</small>
+<b id="profileEmail">—</b>
+</div>
+
+<div>
+<small>University</small>
+<b>Not provided</b>
+</div>
+
+<div>
+<small>Faculty</small>
+<b>Not provided</b>
+</div>
+
+<div>
+<small>Department</small>
+<b>Not provided</b>
+</div>
+
+<div>
+<small>Level</small>
+<b>Not provided</b>
+</div>
+
+<div>
+<small>Score</small>
+<b>Not available</b>
+</div>
+
+</div>
+
+<div class="notice">
+Academic information will appear here after your student record is connected to the database.
+</div>
+
+</section>
+
+<!-- COURSES -->
+
+<section class="page hidden" id="page-courses">
+
+<h2>Courses and Tutorials</h2>
+
+<div class="empty">
+<h3>Learning Centre</h3>
+<p>
+Your courses, video tutorials and learning materials
+will appear here when published by the administrator.
+</p>
+</div>
+
+</section>
+
+<!-- RESEARCH -->
+
+<section class="page hidden" id="page-research">
+
+<h2>Research PDF Library</h2>
+
+<div class="empty">
+<h3>Research Resources</h3>
+<p>
+Research papers, academic notes and PDF documents
+will be available here after publication.
+</p>
+</div>
+
+</section>
+
+<!-- EXAMINATIONS -->
+
+<section class="page hidden" id="page-exams">
+
+<h2>Examinations and Results</h2>
+
+<div class="empty">
+<h3>Online Examination Centre</h3>
+<p>
+Your available examinations and examination results
+will appear here when the examination system is connected.
+</p>
+</div>
+
+</section>
+
+<!-- SEMESTER -->
+
+<section class="page hidden" id="page-semester">
+
+<h2>Semester Tracking</h2>
+
+<div class="profile">
+
+<div>
+<small>University</small>
+<b>Not provided</b>
+</div>
+
+<div>
+<small>Current Level</small>
+<b>Not provided</b>
+</div>
+
+<div>
+<small>Current Semester</small>
+<b>Not provided</b>
+</div>
+
+</div>
+
+<div class="notice">
+Your academic progress and semester records will be displayed here.
+</div>
+
+</section>
+
+<!-- CERTIFICATES -->
+
+<section class="page hidden" id="page-certificates">
+
+<h2>My Certificates</h2>
+
+<div class="empty">
+
+<h3>Certificate Centre</h3>
+
+<p>
+Certificates issued after successful completion
+of approved examinations will appear here.
+</p>
+
+</div>
+
+</section>
+
+</div>
+</div>
+
+<div class="footer">
+University Academy Session | Academic Success Platform
 </div>
 
 </div>
 
 <script>
 
-// SUPABASE CONFIGURATION
+// SUPABASE CONNECTION
 
 const SUPABASE_URL =
 "https://fkmwwpryycgialhcsbiz.supabase.co";
@@ -166,198 +463,297 @@ SUPABASE_KEY
 
 const message = document.getElementById("message");
 
-function showMessage(text, success = false) {
-  message.textContent = text;
-  message.style.color = success ? "green" : "red";
-}
+function showMessage(text,success=false){
 
-function showDashboard(user) {
+message.textContent=text;
 
-  document.getElementById("authSection").classList.add("hidden");
-
-  document.getElementById("dashboard").classList.remove("hidden");
-
-  document.getElementById("studentName").textContent =
-    user.user_metadata?.full_name ||
-    user.user_metadata?.name ||
-    user.email.split("@")[0];
-
-  document.getElementById("studentEmail").textContent =
-    user.email;
+message.style.color=success?"green":"red";
 
 }
 
-function showLogin() {
+// SHOW STUDENT DASHBOARD
 
-  document.getElementById("dashboard").classList.add("hidden");
+function showDashboard(user){
 
-  document.getElementById("authSection").classList.remove("hidden");
+document.getElementById("authSection")
+.classList.add("hidden");
+
+document.getElementById("dashboard")
+.classList.remove("hidden");
+
+const name =
+user.user_metadata?.full_name ||
+user.user_metadata?.name ||
+user.email.split("@")[0];
+
+document.getElementById("studentName").textContent=name;
+
+document.getElementById("studentEmail").textContent=
+"Email: "+user.email;
+
+document.getElementById("profileName").textContent=name;
+
+document.getElementById("profileEmail").textContent=
+user.email;
 
 }
+
+// SHOW LOGIN
+
+function showLogin(){
+
+document.getElementById("dashboard")
+.classList.add("hidden");
+
+document.getElementById("authSection")
+.classList.remove("hidden");
+
+}
+
+// DASHBOARD NAVIGATION
+
+document.querySelectorAll(".navbtn").forEach(button=>{
+
+button.addEventListener("click",()=>{
+
+document.querySelectorAll(".navbtn")
+.forEach(item=>item.classList.remove("active"));
+
+document.querySelectorAll(".page")
+.forEach(page=>page.classList.add("hidden"));
+
+button.classList.add("active");
+
+document.getElementById(
+"page-"+button.dataset.page
+).classList.remove("hidden");
+
+});
+
+});
 
 // EMAIL LOGIN
 
 document.getElementById("loginForm")
-.addEventListener("submit", async function(e) {
+.addEventListener("submit",async function(e){
 
-  e.preventDefault();
+e.preventDefault();
 
-  const email = document.getElementById("loginEmail").value.trim();
+const email=
+document.getElementById("loginEmail").value.trim();
 
-  const password = document.getElementById("loginPassword").value;
+const password=
+document.getElementById("loginPassword").value;
 
-  const { data, error } =
-    await supabaseClient.auth.signInWithPassword({
-      email,
-      password
-    });
+const {data,error}=
+await supabaseClient.auth.signInWithPassword({
+email,password
+});
 
-  if (error) {
-    showMessage(error.message);
-    return;
-  }
+if(error){
 
-  showDashboard(data.user);
+showMessage(error.message);
+
+return;
+
+}
+
+showDashboard(data.user);
 
 });
 
 // STUDENT REGISTRATION
 
 document.getElementById("signupForm")
-.addEventListener("submit", async function(e) {
+.addEventListener("submit",async function(e){
 
-  e.preventDefault();
+e.preventDefault();
 
-  const name = document.getElementById("signupName").value.trim();
+const name=
+document.getElementById("signupName").value.trim();
 
-  const email = document.getElementById("signupEmail").value.trim();
+const email=
+document.getElementById("signupEmail").value.trim();
 
-  const password = document.getElementById("signupPassword").value;
+const password=
+document.getElementById("signupPassword").value;
 
-  const confirm = document.getElementById("confirmPassword").value;
+const confirm=
+document.getElementById("confirmPassword").value;
 
-  if (password.length < 8) {
-    showMessage("Password must contain at least 8 characters.");
-    return;
-  }
+if(password.length<8){
 
-  if (password !== confirm) {
-    showMessage("Passwords do not match.");
-    return;
-  }
+showMessage("Password must contain at least 8 characters.");
 
-  const { data, error } =
-    await supabaseClient.auth.signUp({
-      email,
-      password,
-      options: {
-        data: { full_name: name },
-        emailRedirectTo:
-          window.location.origin + window.location.pathname
-      }
-    });
+return;
 
-  if (error) {
-    showMessage(error.message);
-    return;
-  }
+}
 
-  if (data.session) {
-    showDashboard(data.user);
-    showMessage("Account created successfully.", true);
-  } else {
-    showMessage(
-      "Registration successful. Check your email to confirm your account.",
-      true
-    );
-  }
+if(password!==confirm){
+
+showMessage("Passwords do not match.");
+
+return;
+
+}
+
+const {data,error}=
+await supabaseClient.auth.signUp({
+
+email,
+password,
+
+options:{
+
+data:{full_name:name},
+
+emailRedirectTo:
+window.location.origin+window.location.pathname
+
+}
+
+});
+
+if(error){
+
+showMessage(error.message);
+
+return;
+
+}
+
+if(data.session){
+
+showDashboard(data.user);
+
+showMessage("Account created successfully.",true);
+
+}else{
+
+showMessage(
+"Registration successful. Check your email to confirm your account.",
+true
+);
+
+}
 
 });
 
 // GOOGLE LOGIN
 
 document.getElementById("googleLogin")
-.addEventListener("click", async function() {
+.addEventListener("click",async function(){
 
-  const { error } =
-    await supabaseClient.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo:
-          window.location.origin + window.location.pathname
-      }
-    });
+const {error}=
+await supabaseClient.auth.signInWithOAuth({
 
-  if (error) {
-    showMessage(error.message);
-  }
+provider:"google",
+
+options:{
+
+redirectTo:
+window.location.origin+window.location.pathname
+
+}
+
+});
+
+if(error){
+
+showMessage(error.message);
+
+}
 
 });
 
 // FORGOT PASSWORD
 
 document.getElementById("forgotPassword")
-.addEventListener("click", async function(e) {
+.addEventListener("click",async function(e){
 
-  e.preventDefault();
+e.preventDefault();
 
-  const email = document.getElementById("loginEmail").value.trim();
+const email=
+document.getElementById("loginEmail").value.trim();
 
-  if (!email) {
-    showMessage("Enter your email address first.");
-    return;
-  }
+if(!email){
 
-  const { error } =
-    await supabaseClient.auth.resetPasswordForEmail(
-      email,
-      {
-        redirectTo:
-          window.location.origin + window.location.pathname
-      }
-    );
+showMessage("Enter your email address first.");
 
-  if (error) {
-    showMessage(error.message);
-  } else {
-    showMessage("Password reset instructions sent.", true);
-  }
+return;
+
+}
+
+const {error}=
+await supabaseClient.auth.resetPasswordForEmail(
+
+email,
+
+{
+
+redirectTo:
+window.location.origin+window.location.pathname
+
+}
+
+);
+
+if(error){
+
+showMessage(error.message);
+
+}else{
+
+showMessage("Password reset instructions sent.",true);
+
+}
 
 });
 
 // LOGOUT
 
 document.getElementById("logout")
-.addEventListener("click", async function() {
+.addEventListener("click",async function(){
 
-  const { error } = await supabaseClient.auth.signOut();
+const {error}=
+await supabaseClient.auth.signOut();
 
-  if (error) {
-    showMessage(error.message);
-    return;
-  }
+if(error){
 
-  showLogin();
+alert(error.message);
+
+return;
+
+}
+
+showLogin();
 
 });
 
 // CHECK EXISTING SESSION
 
-async function checkSession() {
+async function checkSession(){
 
-  const { data, error } =
-    await supabaseClient.auth.getSession();
+const {data,error}=
+await supabaseClient.auth.getSession();
 
-  if (error) {
-    showMessage(error.message);
-    return;
-  }
+if(error){
 
-  if (data.session) {
-    showDashboard(data.session.user);
-  } else {
-    showLogin();
-  }
+showMessage(error.message);
+
+return;
+
+}
+
+if(data.session){
+
+showDashboard(data.session.user);
+
+}else{
+
+showLogin();
+
+}
 
 }
 
@@ -365,13 +761,18 @@ checkSession();
 
 // AUTHENTICATION STATE
 
-supabaseClient.auth.onAuthStateChange((event, session) => {
+supabaseClient.auth.onAuthStateChange(
+(event,session)=>{
 
-  if (session) {
-    showDashboard(session.user);
-  } else {
-    showLogin();
-  }
+if(session){
+
+showDashboard(session.user);
+
+}else{
+
+showLogin();
+
+}
 
 });
 
