@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+
 <title>UASP Certificate Centre</title>
 
 <style>
@@ -38,10 +39,16 @@ main {
   margin-bottom: 20px;
 }
 
+label {
+  display: block;
+  margin-top: 12px;
+  font-weight: bold;
+}
+
 input {
   width: 100%;
   padding: 12px;
-  margin: 8px 0 15px;
+  margin-top: 7px;
   border: 1px solid #ccc;
   border-radius: 7px;
   font-size: 15px;
@@ -54,7 +61,7 @@ button {
   padding: 13px 20px;
   border-radius: 7px;
   cursor: pointer;
-  margin: 5px;
+  margin-top: 15px;
 }
 
 .certificate {
@@ -71,10 +78,6 @@ button {
   margin-top: 25px;
 }
 
-.certificate h2 {
-  color: #126b46;
-}
-
 .student-name {
   font-size: 28px;
   color: #167b50;
@@ -86,13 +89,12 @@ button {
   height: 85px;
   object-fit: contain;
   display: block;
-  margin: 10px auto 0;
+  margin: 10px auto;
 }
 
 .signature-error {
-  color: #a00000;
-  font-size: 12px;
   display: none;
+  color: red;
 }
 
 @media print {
@@ -116,10 +118,8 @@ button {
   }
 
   .certificate {
-    display: block;
     margin: 0;
     min-height: 175mm;
-    page-break-inside: avoid;
   }
 }
 </style>
@@ -136,6 +136,7 @@ button {
 <main>
 
 <div class="card no-print">
+
   <h2>Generate Certificate Preview</h2>
 
   <label>Student Full Name</label>
@@ -160,6 +161,7 @@ button {
   <button onclick="generateCertificate()">
     Generate Certificate
   </button>
+
 </div>
 
 <div id="certificate" class="certificate">
@@ -193,17 +195,17 @@ button {
   <img
     id="adminSignature"
     class="signature"
-    src="https://abdullahinuraddeen.github.io/university-academic-success-platform/signature.jpg"
+    src="./signature.jpg"
     alt="Administrator Signature"
     onerror="this.style.display='none'; document.getElementById('signatureError').style.display='block';"
   >
 
   <p id="signatureError" class="signature-error">
-    Signature image could not be loaded. Please check signature.png.
+    Signature image could not be loaded. Please check signature.jpg.
   </p>
 
-  <p>Abdullahi Nuraddeen</p>
-  <p><strong>Administrator</strong></p>
+  <p><strong>Abdullahi Nuraddeen</strong></p>
+  <p>Administrator</p>
 
   <hr>
 
@@ -215,9 +217,11 @@ button {
 </div>
 
 <div class="card no-print">
+
   <button onclick="window.print()">
     Print / Save as PDF
   </button>
+
 </div>
 
 </main>
@@ -232,9 +236,14 @@ function generateCertificate() {
   const semester = document.getElementById("semester").value.trim();
   const scoreInput = document.getElementById("score").value;
 
-  if (!name || !university || !faculty ||
-      !course || !semester || scoreInput === "") {
-
+  if (
+    !name ||
+    !university ||
+    !faculty ||
+    !course ||
+    !semester ||
+    scoreInput === ""
+  ) {
     alert("Please complete all fields.");
     return;
   }
@@ -247,6 +256,7 @@ function generateCertificate() {
   }
 
   document.getElementById("name").textContent = name;
+
   document.getElementById("courseName").textContent = course;
 
   document.getElementById("details").textContent =
