@@ -4,7 +4,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-
 <title>UASP Certificate Centre</title>
 
 <style>
@@ -41,14 +40,14 @@ main {
 
 label {
   display: block;
-  margin-top: 12px;
   font-weight: bold;
+  margin-top: 12px;
 }
 
 input {
   width: 100%;
   padding: 12px;
-  margin-top: 7px;
+  margin: 8px 0;
   border: 1px solid #ccc;
   border-radius: 7px;
   font-size: 15px;
@@ -61,7 +60,7 @@ button {
   padding: 13px 20px;
   border-radius: 7px;
   cursor: pointer;
-  margin-top: 15px;
+  margin: 8px 5px;
 }
 
 .certificate {
@@ -85,8 +84,8 @@ button {
 }
 
 .signature {
-  width: 190px;
-  height: 85px;
+  width: 210px;
+  height: 90px;
   object-fit: contain;
   display: block;
   margin: 10px auto;
@@ -107,7 +106,7 @@ button {
     background: white;
   }
 
-  header, .card, .no-print {
+  header, .no-print {
     display: none !important;
   }
 
@@ -120,6 +119,7 @@ button {
   .certificate {
     margin: 0;
     min-height: 175mm;
+    page-break-inside: avoid;
   }
 }
 </style>
@@ -136,7 +136,6 @@ button {
 <main>
 
 <div class="card no-print">
-
   <h2>Generate Certificate Preview</h2>
 
   <label>Student Full Name</label>
@@ -161,7 +160,6 @@ button {
   <button onclick="generateCertificate()">
     Generate Certificate
   </button>
-
 </div>
 
 <div id="certificate" class="certificate">
@@ -192,16 +190,18 @@ button {
 
   <p>Administrator's Signature</p>
 
+  <!-- Exact GitHub filename: Signature.jpg -->
+
   <img
     id="adminSignature"
     class="signature"
-    src="./signature.jpg"
-    alt="Administrator Signature"
+    src="./Signature.jpg"
+    alt="Abdullahi Nuraddeen Signature"
     onerror="this.style.display='none'; document.getElementById('signatureError').style.display='block';"
   >
 
   <p id="signatureError" class="signature-error">
-    Signature image could not be loaded. Please check signature.jpg.
+    Signature image could not be loaded. Check Signature.jpg.
   </p>
 
   <p><strong>Abdullahi Nuraddeen</strong></p>
@@ -217,11 +217,9 @@ button {
 </div>
 
 <div class="card no-print">
-
   <button onclick="window.print()">
     Print / Save as PDF
   </button>
-
 </div>
 
 </main>
@@ -229,12 +227,23 @@ button {
 <script>
 function generateCertificate() {
 
-  const name = document.getElementById("student").value.trim();
-  const university = document.getElementById("university").value.trim();
-  const faculty = document.getElementById("faculty").value.trim();
-  const course = document.getElementById("course").value.trim();
-  const semester = document.getElementById("semester").value.trim();
-  const scoreInput = document.getElementById("score").value;
+  const name =
+    document.getElementById("student").value.trim();
+
+  const university =
+    document.getElementById("university").value.trim();
+
+  const faculty =
+    document.getElementById("faculty").value.trim();
+
+  const course =
+    document.getElementById("course").value.trim();
+
+  const semester =
+    document.getElementById("semester").value.trim();
+
+  const scoreInput =
+    document.getElementById("score").value;
 
   if (
     !name ||
@@ -250,7 +259,11 @@ function generateCertificate() {
 
   const score = Number(scoreInput);
 
-  if (!Number.isFinite(score) || score < 60 || score > 100) {
+  if (
+    !Number.isFinite(score) ||
+    score < 60 ||
+    score > 100
+  ) {
     alert("Certificate requires a score between 60% and 100%.");
     return;
   }
