@@ -2,146 +2,155 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UASP Certificate Centre</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Certificates | University Academic Success Platform</title>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<style>
-* {
-  box-sizing: border-box;
-}
+  <style>
+    * { box-sizing: border-box; }
 
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f1f7f3;
-  color: #26382d;
-}
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #f1f5f2;
+      font-family: Arial, sans-serif;
+      color: #18352a;
+    }
 
-header {
-  background: #126b46;
-  color: white;
-  padding: 22px;
-  text-align: center;
-}
+    .container {
+      max-width: 850px;
+      margin: 20px auto;
+    }
 
-main {
-  max-width: 950px;
-  margin: 25px auto;
-  padding: 15px;
-}
+    .top {
+      background: #075b38;
+      color: white;
+      padding: 22px;
+      border-radius: 12px;
+      text-align: center;
+    }
 
-.card {
-  background: white;
-  padding: 20px;
-  border-radius: 12px;
-  margin-bottom: 20px;
-}
+    .top h1 { margin: 0 0 8px; }
 
-.certificate {
-  border: 8px double #167b50;
-  padding: 45px 25px;
-  text-align: center;
-  background: #fffdf4;
-  margin: 22px 0;
-  min-height: 700px;
-  page-break-after: always;
-}
+    .navigation {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 18px 0;
+    }
 
-.certificate h1 {
-  color: #126b46;
-  margin: 25px 0;
-}
+    button, .navlink {
+      border: 0;
+      background: #075b38;
+      color: white;
+      padding: 11px 17px;
+      border-radius: 6px;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 14px;
+    }
 
-.student-name {
-  color: #167b50;
-  font-size: 28px;
-}
+    #message {
+      background: white;
+      padding: 18px;
+      border-radius: 8px;
+      margin: 15px 0;
+      text-align: center;
+    }
 
-.signature {
-  width: 250px;
-  height: 85px;
-  object-fit: contain;
-  display: block;
-  margin: 20px auto;
-}
+    .certificate {
+      background: white;
+      border: 8px double #13804f;
+      padding: 30px 20px;
+      margin: 25px 0;
+      text-align: center;
+      border-radius: 8px;
+      page-break-inside: avoid;
+    }
 
-.cert-number {
-  border-top: 1px solid #aaa;
-  padding-top: 20px;
-  margin-top: 25px;
-  font-weight: bold;
-}
+    .certificate h2 {
+      color: #075b38;
+      font-size: 29px;
+      margin: 10px 0;
+    }
 
-button {
-  background: #167b50;
-  color: white;
-  border: 0;
-  padding: 13px 20px;
-  border-radius: 7px;
-  margin: 5px;
-  cursor: pointer;
-}
+    .certificate h3 {
+      color: #13804f;
+      font-size: 23px;
+    }
 
-.message {
-  background: white;
-  padding: 15px;
-  border-radius: 8px;
-  margin-bottom: 15px;
-}
+    .student-name {
+      font-size: 25px;
+      font-weight: bold;
+      color: #075b38;
+      margin: 20px 0;
+    }
 
-@media print {
-  header,
-  .card,
-  .message,
-  .print-button {
-    display: none !important;
-  }
+    .details {
+      line-height: 2;
+      font-size: 16px;
+    }
 
-  body {
-    background: white;
-  }
+    .signature {
+      width: 170px;
+      max-height: 85px;
+      object-fit: contain;
+      display: block;
+      margin: 10px auto 5px;
+    }
 
-  main {
-    margin: 0;
-    padding: 0;
-    max-width: none;
-  }
+    .signature-area {
+      margin-top: 35px;
+    }
 
-  .certificate {
-    margin: 0;
-    min-height: 95vh;
-  }
-}
-</style>
+    .certificate-number {
+      color: #555;
+      font-size: 13px;
+      margin-top: 20px;
+    }
+
+    .print-button {
+      margin: 0 auto 30px;
+      display: block;
+    }
+
+    @media print {
+      body { background: white; padding: 0; }
+      .top, .navigation, #message, .print-button {
+        display: none !important;
+      }
+      .container { max-width: 100%; margin: 0; }
+      .certificate { margin: 10px; }
+    }
+  </style>
 </head>
 
 <body>
+<div class="container">
 
-<header>
-  <h1>UNIVERSITY ACADEMIC SUCCESS PLATFORM</h1>
-  <p>Academic Achievement and Course Completion</p>
-</header>
-
-<main>
-
-  <div class="card">
-    <h2>My Certificates</h2>
-    <p>Your officially recorded examination certificates will appear here.</p>
-
-    <button onclick="loadCertificates()">Refresh Certificates</button>
-    <button onclick="signOut()">Sign Out</button>
+  <div class="top">
+    <h1>University Academic Success Platform</h1>
+    <p>Student Certificate Centre</p>
   </div>
 
-  <div id="message" class="message">
-    Checking your student account...
+  <div class="navigation">
+    <a class="navlink" href="./dashboard.html">Dashboard</a>
+    <button onclick="loadCertificates()">Refresh</button>
+    <button onclick="logout()">Logout</button>
   </div>
+
+  <div id="message">Checking your student account...</div>
 
   <div id="certificateList"></div>
 
-</main>
+  <button class="print-button" onclick="window.print()">
+    Print Certificates
+  </button>
+
+</div>
 
 <script>
 const SUPABASE_URL =
@@ -155,27 +164,16 @@ const db = window.supabase.createClient(
   SUPABASE_KEY
 );
 
-function safeText(value) {
-  return String(value ?? "");
-}
+const message = document.getElementById("message");
+const certificateList = document.getElementById("certificateList");
 
-function makeElement(tag, text, className) {
-  const element = document.createElement(tag);
-  element.textContent = text;
-
-  if (className) {
-    element.className = className;
-  }
-
-  return element;
+function showMessage(text) {
+  message.textContent = text;
 }
 
 async function loadCertificates() {
-  const message = document.getElementById("message");
-  const list = document.getElementById("certificateList");
-
-  message.textContent = "Loading certificates...";
-  list.replaceChildren();
+  certificateList.innerHTML = "";
+  showMessage("Checking your login...");
 
   try {
     const { data: authData, error: authError } =
@@ -183,210 +181,173 @@ async function loadCertificates() {
 
     if (authError) throw authError;
 
-    if (!authData.user) {
-      message.textContent =
-        "Please sign in to your student account first.";
-      return;
-    }
-
     const user = authData.user;
 
-    // Find student profile using authenticated user ID.
-    let profileResult = await db
+    if (!user) {
+      showMessage("Please log in before viewing your certificates.");
+      return;
+    }
+
+    showMessage("Finding your student profile...");
+
+    // First find the profile using the Supabase login ID.
+    let { data: student, error: studentError } = await db
       .from("Student")
-      .select('id, "Name", email')
+      .select('*')
       .eq("auth_user_id", user.id)
+      .limit(1)
       .maybeSingle();
 
-    if (profileResult.error) {
-      throw profileResult.error;
-    }
+    if (studentError) throw studentError;
 
-    // If user ID lookup finds no profile, try email.
-    if (!profileResult.data && user.email) {
-      profileResult = await db
+    // If no ID match exists, try the student's login email.
+    if (!student && user.email) {
+      const result = await db
         .from("Student")
-        .select('id, "Name", email')
+        .select('*')
         .ilike("email", user.email)
+        .limit(1)
         .maybeSingle();
 
-      if (profileResult.error) {
-        throw profileResult.error;
-      }
-    }
+      student = result.data;
+      studentError = result.error;
 
-    const student = profileResult.data;
+      if (studentError) throw studentError;
+    }
 
     if (!student) {
-      message.textContent =
-        "Student profile not found. Please contact the administrator.";
+      showMessage(
+        "Your student profile was not found. Please ask the administrator to connect your login account to your Student record."
+      );
       return;
     }
 
-    // Retrieve certificates belonging to this student.
-    const { data: certificates, error: certificateError } =
-      await db
-        .from("certificates")
-        .select(`
-          id,
-          certificate_number,
-          student_id,
-          student_name,
-          course_title,
-          score,
-          percentage,
-          issue_date
-        `)
-        .eq("student_id", student.id)
-        .gte("percentage", 60)
-        .order("created_at", { ascending: false });
+    const studentName =
+      student["Name"] || student.name || "Student";
 
-    if (certificateError) {
-      throw certificateError;
-    }
+    showMessage(
+      "Welcome " + studentName + ". Loading your certificates..."
+    );
+
+    // Only certificates belonging to this student are requested.
+    const { data: certificates, error: certError } = await db
+      .from("certificates")
+      .select("*")
+      .eq("student_id", student.id)
+      .gte("percentage", 60)
+      .order("created_at", { ascending: false });
+
+    if (certError) throw certError;
 
     if (!certificates || certificates.length === 0) {
-      message.textContent =
-        "No qualifying certificates have been found for your account.";
+      showMessage(
+        "No certificates are available yet. Certificates are issued after an eligible examination result is recorded."
+      );
       return;
     }
 
-    message.textContent =
-      "Successfully loaded " + certificates.length +
-      " certificate(s).";
+    showMessage(
+      "Your certificates: " + certificates.length
+    );
 
-    certificates.forEach((cert, index) => {
-      const certificate = document.createElement("section");
-      certificate.className = "certificate";
-      certificate.id = "certificate-" + index;
+    certificates.forEach(cert => {
+      const card = document.createElement("section");
+      card.className = "certificate";
 
-      certificate.appendChild(
-        makeElement(
-          "h2",
-          "UNIVERSITY ACADEMIC SUCCESS PLATFORM"
-        )
-      );
+      const title = document.createElement("h2");
+      title.textContent = "CERTIFICATE OF ACHIEVEMENT";
 
-      certificate.appendChild(
-        makeElement("h1", "CERTIFICATE OF ACHIEVEMENT")
-      );
+      const institution = document.createElement("h3");
+      institution.textContent =
+        "University Academic Success Platform";
 
-      certificate.appendChild(
-        makeElement("p", "This certificate is proudly presented to")
-      );
+      const intro = document.createElement("p");
+      intro.textContent = "This certificate is proudly presented to";
 
-      certificate.appendChild(
-        makeElement(
-          "h2",
-          safeText(cert.student_name || student["Name"]),
-          "student-name"
-        )
-      );
+      const name = document.createElement("div");
+      name.className = "student-name";
+      name.textContent = cert.student_name || studentName;
 
-      certificate.appendChild(
-        makeElement("p", "For successfully completing the examination in")
-      );
+      const course = document.createElement("p");
+      course.className = "details";
+      course.textContent =
+        "For successful completion of " +
+        (cert.course_title || "an approved course");
 
-      certificate.appendChild(
-        makeElement(
-          "h3",
-          safeText(cert.course_title || "Academic Examination")
-        )
-      );
+      const score = document.createElement("p");
+      score.className = "details";
+      score.textContent =
+        "Score: " + (cert.score ?? "N/A") +
+        " | Percentage: " + (cert.percentage ?? "N/A") + "%";
 
-      certificate.appendChild(
-        makeElement(
-          "p",
-          "Examination Score: " + safeText(cert.score)
-        )
-      );
+      const date = document.createElement("p");
+      date.className = "details";
+      date.textContent =
+        "Date issued: " +
+        (cert.issue_date
+          ? new Date(cert.issue_date).toLocaleDateString()
+          : "Not recorded");
 
-      certificate.appendChild(
-        makeElement(
-          "p",
-          "Percentage: " + safeText(cert.percentage) + "%"
-        )
-      );
-
-      const issueDate = cert.issue_date
-        ? new Date(cert.issue_date).toLocaleDateString()
-        : "Date not recorded";
-
-      certificate.appendChild(
-        makeElement("p", "Date: " + issueDate)
-      );
-
-      certificate.appendChild(
-        makeElement("p", "Administrator's Signature")
-      );
+      const signatureArea = document.createElement("div");
+      signatureArea.className = "signature-area";
 
       const signature = document.createElement("img");
       signature.className = "signature";
-      signature.src =
-        "https://raw.githubusercontent.com/abdullahinuraddeen/university-academic-success-platform/main/Signature";
+      signature.src = "./Signature.jpg";
       signature.alt = "Administrator signature";
 
-      certificate.appendChild(signature);
+      const signatureCaption = document.createElement("p");
+      signatureCaption.textContent = "________________________";
 
-      certificate.appendChild(
-        makeElement("h3", "Abdullahi Nuraddeen")
+      const adminName = document.createElement("strong");
+      adminName.textContent = "Abdullahi Nuraddeen";
+
+      const adminTitle = document.createElement("p");
+      adminTitle.textContent = "Administrator";
+
+      const number = document.createElement("p");
+      number.className = "certificate-number";
+      number.textContent =
+        "Certificate Number: " +
+        (cert.certificate_number || "Not recorded");
+
+      signatureArea.append(
+        signature,
+        signatureCaption,
+        adminName,
+        adminTitle
       );
 
-      certificate.appendChild(
-        makeElement("p", "Administrator")
+      card.append(
+        title,
+        institution,
+        intro,
+        name,
+        course,
+        score,
+        date,
+        signatureArea,
+        number
       );
 
-      certificate.appendChild(
-        makeElement(
-          "p",
-          "Certificate Number: " +
-          safeText(cert.certificate_number),
-          "cert-number"
-        )
-      );
-
-      const printButton = makeElement(
-        "button",
-        "Print / Save as PDF",
-        "print-button"
-      );
-
-      printButton.type = "button";
-      printButton.addEventListener("click", () => {
-        printCertificate(index);
-      });
-
-      certificate.appendChild(printButton);
-      list.appendChild(certificate);
+      certificateList.appendChild(card);
     });
 
   } catch (error) {
-    console.error("Certificate loading error:", error);
-
-    message.textContent =
-      "Error loading certificates: " + error.message;
+    console.error("Certificate error:", error);
+    showMessage("Error: " + error.message);
   }
 }
 
-function printCertificate(index) {
-  const certificates =
-    document.querySelectorAll(".certificate");
+async function logout() {
+  const { error } = await db.auth.signOut();
 
-  certificates.forEach((certificate, i) => {
-    certificate.style.display =
-      i === index ? "block" : "none";
-  });
+  if (error) {
+    showMessage("Logout failed: " + error.message);
+    return;
+  }
 
-  window.print();
-
-  certificates.forEach(certificate => {
-    certificate.style.display = "block";
-  });
-}
-
-async function signOut() {
-  await db.auth.signOut();
-  window.location.href = "index.html";
+  window.location.href = "./index.html";
 }
 
 loadCertificates();
