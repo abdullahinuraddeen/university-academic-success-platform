@@ -5,94 +5,233 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UASP Course Centre</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
+* { box-sizing: border-box; }
+
 body {
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:#f1f7f3;
-  color:#20352a;
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f7f3;
+  color: #20352a;
 }
+
 header {
-  background:#126b46;
-  color:white;
-  padding:22px;
-  text-align:center;
+  background: #126b46;
+  color: white;
+  padding: 22px;
+  text-align: center;
 }
+
 main {
-  max-width:900px;
-  margin:auto;
-  padding:20px;
+  max-width: 950px;
+  margin: auto;
+  padding: 20px;
 }
+
 .course {
-  background:white;
-  padding:20px;
-  border-radius:12px;
-  margin:15px 0;
-  box-shadow:0 2px 8px #0001;
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  margin: 15px 0;
+  box-shadow: 0 2px 8px #0001;
 }
-h2 {color:#126b46;}
-button {
-  background:#167b50;
-  color:white;
-  padding:12px 20px;
-  border:0;
-  border-radius:7px;
+
+h2 { color: #126b46; }
+
+.course h3 { color: #126b46; }
+
+button, .tutorial {
+  display: inline-block;
+  background: #167b50;
+  color: white;
+  padding: 11px 17px;
+  border: 0;
+  border-radius: 7px;
+  text-decoration: none;
+  margin-top: 10px;
+  cursor: pointer;
 }
-a {color:#126b46;}
+
+.status {
+  background: white;
+  padding: 15px;
+  border-radius: 8px;
+  margin: 15px 0;
+}
+
+small { color: #64746a; }
 </style>
 </head>
+
 <body>
 
 <header>
-<h1>UASP COURSE CENTRE</h1>
-<p>University Academic Success Platform</p>
+  <h1>UASP COURSE CENTRE</h1>
+  <p>University Academic Success Platform</p>
+  <p>Courses, Tutorials and Learning Materials</p>
 </header>
 
 <main>
+  <h2>Available University Courses</h2>
 
-<h2>Explore University Courses</h2>
+  <div id="status" class="status">
+    Connecting to learning centre...
+  </div>
 
-<div class="course">
-<h3>Faculty of Science</h3>
-<p>Physics, Chemistry, Biology and Mathematics.</p>
-<button onclick="alert('Science courses will be available soon.')">
-Explore Courses
-</button>
-</div>
+  <div id="courses"></div>
 
-<div class="course">
-<h3>Faculty of Education</h3>
-<p>Educational Psychology, Curriculum Studies and Teaching Methods.</p>
-<button onclick="alert('Education courses will be available soon.')">
-Explore Courses
-</button>
-</div>
-
-<div class="course">
-<h3>Faculty of Engineering</h3>
-<p>Engineering Mathematics, Mechanics and Technology.</p>
-<button onclick="alert('Engineering courses will be available soon.')">
-Explore Courses
-</button>
-</div>
-
-<div class="course">
-<h3>Faculty of Social Sciences</h3>
-<p>Economics, Political Science and Sociology.</p>
-<button onclick="alert('Social Science courses will be available soon.')">
-Explore Courses
-</button>
-</div>
-
-<div class="course">
-<h3>Faculty of Management Sciences</h3>
-<p>Accounting, Business Administration and Finance.</p>
-<button onclick="alert('Management courses will be available soon.')">
-Explore Courses
-</button>
-</div>
-
+  <p>
+    <a href="dashboard.html">Back to Student Dashboard</a>
+  </p>
 </main>
+
+<script>
+const SUPABASE_URL =
+  "https://fkmwwpryycgialhcsbiz.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_PXB-BsfEtjPUNdrq3Tkerg_UJsbRnz5";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const statusBox = document.getElementById("status");
+const coursesBox = document.getElementById("courses");
+
+function getField(row, names) {
+  for (const name of names) {
+    if (row[name] !== undefined &&
+        row[name] !== null &&
+        String(row[name]).trim() !== "") {
+      return row[name];
+    }
+  }
+  return "";
+}
+
+function safeText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+function validLink(value) {
+  try {
+    const url = new URL(value, window.location.href);
+    if (url.protocol === "https:" || url.protocol === "http:") {
+      return url.href;
+    }
+  } catch (error) {}
+  return "";
+}
+
+async function loadCourses() {
+  statusBox.textContent = "Loading courses and tutorials...";
+
+  const { data, error } = await db
+    .from("courses")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    statusBox.textContent =
+      "Could not load courses: " + error.message;
+    return;
+  }
+
+  const published = (data || []).filter(row => {
+    const value = row.is_published;
+    return value === undefined ||
+           value === null ||
+           value === true ||
+           value === "true";
+  });
+
+  if (published.length === 0) {
+    statusBox.textContent =
+      "No published courses yet. The administrator must add and publish courses.";
+    return;
+  }
+
+  statusBox.textContent =
+    published.length + " published course(s) available.";
+
+  coursesBox.innerHTML = "";
+
+  published.forEach(row => {
+    const title = getField(row, [
+      "title", "course_title", "course_name", "name"
+    ]) || "University Course";
+
+    const faculty = getField(row, [
+      "faculty"
+    ]);
+
+    const department = getField(row, [
+      "department"
+    ]);
+
+    const level = getField(row, [
+      "level"
+    ]);
+
+    const description = getField(row, [
+      "description", "details"
+    ]);
+
+    const tutorial = getField(row, [
+      "tutorial_url", "video_url", "link"
+    ]);
+
+    const tutorialLink = validLink(tutorial);
+
+    const card = document.createElement("div");
+    card.className = "course";
+
+    card.innerHTML = `
+      <h3>${safeText(title)}</h3>
+
+      ${faculty
+        ? `<p><b>Faculty:</b> ${safeText(faculty)}</p>`
+        : ""}
+
+      ${department
+        ? `<p><b>Department:</b> ${safeText(department)}</p>`
+        : ""}
+
+      ${level
+        ? `<p><b>Level:</b> ${safeText(level)}</p>`
+        : ""}
+
+      ${description
+        ? `<p>${safeText(description)}</p>`
+        : ""}
+
+      ${tutorialLink
+        ? `<a class="tutorial"
+             href="${safeText(tutorialLink)}"
+             target="_blank"
+             rel="noopener noreferrer">
+             Open Tutorial
+           </a>`
+        : `<small>No tutorial link has been added yet.</small>`}
+    `;
+
+    coursesBox.appendChild(card);
+  });
+}
+
+loadCourses();
+</script>
 
 </body>
 </html>
