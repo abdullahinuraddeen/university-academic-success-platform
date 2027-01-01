@@ -4,12 +4,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UASP Student Certificates</title>
+<title>UASP Certificate Centre</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
@@ -26,7 +28,7 @@ header {
 }
 
 main {
-  max-width: 850px;
+  max-width: 950px;
   margin: 25px auto;
   padding: 15px;
 }
@@ -38,51 +40,63 @@ main {
   margin-bottom: 20px;
 }
 
-button {
-  background: #167b50;
-  color: white;
-  border: 0;
-  padding: 12px 18px;
-  border-radius: 7px;
-  cursor: pointer;
-  margin: 5px;
-}
-
 .certificate {
-  background: #fffdf4;
   border: 8px double #167b50;
-  padding: 30px 18px;
+  padding: 45px 25px;
   text-align: center;
-  margin: 20px 0;
-  page-break-inside: avoid;
+  background: #fffdf4;
+  margin: 22px 0;
+  min-height: 700px;
+  page-break-after: always;
 }
 
 .certificate h1 {
   color: #126b46;
+  margin: 25px 0;
+}
+
+.student-name {
+  color: #167b50;
+  font-size: 28px;
 }
 
 .signature {
-  width: 190px;
-  height: 75px;
+  width: 250px;
+  height: 85px;
   object-fit: contain;
   display: block;
-  margin: 10px auto;
+  margin: 20px auto;
 }
 
 .cert-number {
+  border-top: 1px solid #aaa;
+  padding-top: 20px;
+  margin-top: 25px;
   font-weight: bold;
-  color: #126b46;
+}
+
+button {
+  background: #167b50;
+  color: white;
+  border: 0;
+  padding: 13px 20px;
+  border-radius: 7px;
+  margin: 5px;
+  cursor: pointer;
 }
 
 .message {
+  background: white;
   padding: 15px;
-  background: #fff;
   border-radius: 8px;
   margin-bottom: 15px;
 }
 
 @media print {
-  header, .card, .message, .print-button {
+  header,
+  .card,
+  .message,
+  .print-button {
     display: none !important;
   }
 
@@ -93,11 +107,12 @@ button {
   main {
     margin: 0;
     padding: 0;
+    max-width: none;
   }
 
   .certificate {
     margin: 0;
-    min-height: 90vh;
+    min-height: 95vh;
   }
 }
 </style>
@@ -107,20 +122,21 @@ button {
 
 <header>
   <h1>UNIVERSITY ACADEMIC SUCCESS PLATFORM</h1>
-  <p>Student Certificate Centre</p>
+  <p>Academic Achievement and Course Completion</p>
 </header>
 
 <main>
 
   <div class="card">
     <h2>My Certificates</h2>
-    <p>Certificates issued after successful examinations will appear below.</p>
+    <p>Your officially recorded examination certificates will appear here.</p>
+
     <button onclick="loadCertificates()">Refresh Certificates</button>
-    <button onclick="logout()">Sign Out</button>
+    <button onclick="signOut()">Sign Out</button>
   </div>
 
   <div id="message" class="message">
-    Checking your account...
+    Checking your student account...
   </div>
 
   <div id="certificateList"></div>
@@ -128,7 +144,6 @@ button {
 </main>
 
 <script>
-// SUPABASE CONNECTION
 const SUPABASE_URL =
   "https://fkmwwpryycgialhcsbiz.supabase.co";
 
@@ -140,52 +155,75 @@ const db = window.supabase.createClient(
   SUPABASE_KEY
 );
 
-let currentStudent = null;
+function safeText(value) {
+  return String(value ?? "");
+}
 
-// CHECK LOGGED-IN STUDENT
+function makeElement(tag, text, className) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+
+  if (className) {
+    element.className = className;
+  }
+
+  return element;
+}
+
 async function loadCertificates() {
   const message = document.getElementById("message");
   const list = document.getElementById("certificateList");
 
-  message.textContent = "Loading your certificates...";
-  list.innerHTML = "";
+  message.textContent = "Loading certificates...";
+  list.replaceChildren();
 
   try {
     const { data: authData, error: authError } =
       await db.auth.getUser();
 
-    if (authError || !authData.user) {
+    if (authError) throw authError;
+
+    if (!authData.user) {
       message.textContent =
-        "Please sign in to view your certificates.";
-
-      setTimeout(() => {
-        window.location.href = "index.html";
-      }, 2000);
-
+        "Please sign in to your student account first.";
       return;
     }
 
     const user = authData.user;
 
-    // FIND STUDENT PROFILE
-    const { data: student, error: studentError } =
-      await db
+    // Find student profile using authenticated user ID.
+    let profileResult = await db
+      .from("Student")
+      .select('id, "Name", email')
+      .eq("auth_user_id", user.id)
+      .maybeSingle();
+
+    if (profileResult.error) {
+      throw profileResult.error;
+    }
+
+    // If user ID lookup finds no profile, try email.
+    if (!profileResult.data && user.email) {
+      profileResult = await db
         .from("Student")
         .select('id, "Name", email')
-        .eq("auth_user_id", user.id)
+        .ilike("email", user.email)
         .maybeSingle();
 
-    if (studentError) throw studentError;
+      if (profileResult.error) {
+        throw profileResult.error;
+      }
+    }
+
+    const student = profileResult.data;
 
     if (!student) {
       message.textContent =
-        "Your student profile could not be found. Contact the administrator.";
+        "Student profile not found. Please contact the administrator.";
       return;
     }
 
-    currentStudent = student;
-
-    // LOAD ONLY THIS STUDENT'S CERTIFICATES
+    // Retrieve certificates belonging to this student.
     const { data: certificates, error: certificateError } =
       await db
         .from("certificates")
@@ -203,110 +241,154 @@ async function loadCertificates() {
         .gte("percentage", 60)
         .order("created_at", { ascending: false });
 
-    if (certificateError) throw certificateError;
+    if (certificateError) {
+      throw certificateError;
+    }
 
     if (!certificates || certificates.length === 0) {
       message.textContent =
-        "No certificates have been issued to your account yet.";
+        "No qualifying certificates have been found for your account.";
       return;
     }
 
     message.textContent =
-      "Your certificates: " + certificates.length;
+      "Successfully loaded " + certificates.length +
+      " certificate(s).";
 
     certificates.forEach((cert, index) => {
       const certificate = document.createElement("section");
       certificate.className = "certificate";
+      certificate.id = "certificate-" + index;
 
-      const date = cert.issue_date
+      certificate.appendChild(
+        makeElement(
+          "h2",
+          "UNIVERSITY ACADEMIC SUCCESS PLATFORM"
+        )
+      );
+
+      certificate.appendChild(
+        makeElement("h1", "CERTIFICATE OF ACHIEVEMENT")
+      );
+
+      certificate.appendChild(
+        makeElement("p", "This certificate is proudly presented to")
+      );
+
+      certificate.appendChild(
+        makeElement(
+          "h2",
+          safeText(cert.student_name || student["Name"]),
+          "student-name"
+        )
+      );
+
+      certificate.appendChild(
+        makeElement("p", "For successfully completing the examination in")
+      );
+
+      certificate.appendChild(
+        makeElement(
+          "h3",
+          safeText(cert.course_title || "Academic Examination")
+        )
+      );
+
+      certificate.appendChild(
+        makeElement(
+          "p",
+          "Examination Score: " + safeText(cert.score)
+        )
+      );
+
+      certificate.appendChild(
+        makeElement(
+          "p",
+          "Percentage: " + safeText(cert.percentage) + "%"
+        )
+      );
+
+      const issueDate = cert.issue_date
         ? new Date(cert.issue_date).toLocaleDateString()
-        : "Date not available";
+        : "Date not recorded";
 
-      certificate.innerHTML = `
-        <h2>UNIVERSITY ACADEMIC SUCCESS PLATFORM</h2>
-        <h1>CERTIFICATE OF ACHIEVEMENT</h1>
+      certificate.appendChild(
+        makeElement("p", "Date: " + issueDate)
+      );
 
-        <p>This certificate is proudly presented to</p>
+      certificate.appendChild(
+        makeElement("p", "Administrator's Signature")
+      );
 
-        <h2>${escapeHTML(cert.student_name || currentStudent["Name"] || "Student")}</h2>
+      const signature = document.createElement("img");
+      signature.className = "signature";
+      signature.src =
+        "https://raw.githubusercontent.com/abdullahinuraddeen/university-academic-success-platform/main/Signature";
+      signature.alt = "Administrator signature";
 
-        <p>For successfully completing the examination in</p>
+      certificate.appendChild(signature);
 
-        <h3>${escapeHTML(cert.course_title || "Academic Examination")}</h3>
+      certificate.appendChild(
+        makeElement("h3", "Abdullahi Nuraddeen")
+      );
 
-        <p>Examination Score: <strong>${escapeHTML(cert.score)} </strong></p>
+      certificate.appendChild(
+        makeElement("p", "Administrator")
+      );
 
-        <p>Percentage: <strong>${escapeHTML(cert.percentage)}%</strong></p>
+      certificate.appendChild(
+        makeElement(
+          "p",
+          "Certificate Number: " +
+          safeText(cert.certificate_number),
+          "cert-number"
+        )
+      );
 
-        <p>Date Issued: ${escapeHTML(date)}</p>
+      const printButton = makeElement(
+        "button",
+        "Print / Save as PDF",
+        "print-button"
+      );
 
-        <p class="cert-number">
-          Certificate No: ${escapeHTML(cert.certificate_number)}
-        </p>
+      printButton.type = "button";
+      printButton.addEventListener("click", () => {
+        printCertificate(index);
+      });
 
-        <p>Administrator</p>
-
-        <img class="signature"
-          src="https://raw.githubusercontent.com/abdullahinuraddeen/university-academic-success-platform/main/Signature"
-          alt="Administrator Signature"
-          onerror="this.style.display='none';">
-
-        <h3>Abdullahi Nuraddeen</h3>
-
-        <p>University Academic Success Platform</p>
-
-        <button class="print-button"
-          onclick="printCertificate(${index})">
-          Print / Save PDF
-        </button>
-      `;
-
+      certificate.appendChild(printButton);
       list.appendChild(certificate);
     });
 
   } catch (error) {
-    console.error(error);
+    console.error("Certificate loading error:", error);
+
     message.textContent =
-      "Unable to load certificates: " + error.message;
+      "Error loading certificates: " + error.message;
   }
 }
 
-// PREVENT HTML INJECTION
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, function(char) {
-    return {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#039;"
-    }[char];
-  });
-}
-
-// PRINT ONE CERTIFICATE
 function printCertificate(index) {
   const certificates =
     document.querySelectorAll(".certificate");
 
-  certificates.forEach((item, i) => {
-    item.style.display = i === index ? "block" : "none";
+  certificates.forEach((certificate, i) => {
+    certificate.style.display =
+      i === index ? "block" : "none";
   });
 
   window.print();
 
-  certificates.forEach(item => {
-    item.style.display = "block";
+  certificates.forEach(certificate => {
+    certificate.style.display = "block";
   });
 }
 
-// SIGN OUT
-async function logout() {
+async function signOut() {
   await db.auth.signOut();
   window.location.href = "index.html";
 }
 
-// LOAD WHEN PAGE OPENS
 loadCertificates();
 </script>
 
