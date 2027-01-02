@@ -9,142 +9,135 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#f1f6f3;
+color:#26382d;
 }
 
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f1f6f3;
-  color: #26382d;
+header{
+background:#126b46;
+color:white;
+padding:25px 15px;
+text-align:center;
 }
 
-header {
-  background: #126b46;
-  color: white;
-  padding: 25px 15px;
-  text-align: center;
+header h1{margin:5px 0}
+
+nav{
+background:#084b32;
+padding:12px;
+text-align:center;
 }
 
-header h1 {
-  margin: 5px 0;
+nav a{
+color:white;
+text-decoration:none;
+margin:6px 10px;
+display:inline-block;
 }
 
-nav {
-  background: #084b32;
-  padding: 12px;
-  text-align: center;
+.container{
+max-width:1100px;
+margin:auto;
+padding:18px;
 }
 
-nav a {
-  color: white;
-  text-decoration: none;
-  margin: 6px 10px;
-  display: inline-block;
+.intro{
+background:white;
+padding:20px;
+border-radius:12px;
+margin-bottom:20px;
 }
 
-.container {
-  max-width: 1100px;
-  margin: auto;
-  padding: 18px;
+.search-box{
+width:100%;
+padding:13px;
+border:1px solid #ccc;
+border-radius:8px;
+margin:12px 0;
+font-size:16px;
 }
 
-.intro {
-  background: white;
-  padding: 20px;
-  border-radius: 12px;
-  margin-bottom: 20px;
+.categories{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+gap:15px;
 }
 
-.search-box {
-  width: 100%;
-  padding: 13px;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  margin: 12px 0;
-  font-size: 16px;
+.card{
+background:white;
+border-radius:12px;
+padding:18px;
+box-shadow:0 2px 8px #0001;
+border-top:4px solid #167b50;
 }
 
-.categories {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 15px;
+.card h3{color:#126b46;margin-top:0}
+
+.card p{line-height:1.5}
+
+button,.research-link{
+display:inline-block;
+background:#167b50;
+color:white;
+border:none;
+padding:11px 15px;
+border-radius:7px;
+cursor:pointer;
+text-decoration:none;
+margin:5px 3px 5px 0;
 }
 
-.card {
-  background: white;
-  border-radius: 12px;
-  padding: 18px;
-  box-shadow: 0 2px 8px #0001;
-  border-top: 4px solid #167b50;
+button:hover,.research-link:hover{
+background:#084b32;
 }
 
-.card h3 {
-  color: #126b46;
-  margin-top: 0;
+.material{
+background:white;
+padding:16px;
+margin:12px 0;
+border-radius:10px;
+border-left:4px solid #167b50;
 }
 
-.card p {
-  line-height: 1.5;
+.material a{
+color:#126b46;
+font-weight:bold;
 }
 
-button, .research-link {
-  display: inline-block;
-  background: #167b50;
-  color: white;
-  border: none;
-  padding: 11px 15px;
-  border-radius: 7px;
-  cursor: pointer;
-  text-decoration: none;
-  margin: 5px 3px 5px 0;
+.section-title{
+margin-top:30px;
+color:#126b46;
 }
 
-button:hover, .research-link:hover {
-  background: #084b32;
+.status{
+background:white;
+padding:15px;
+border-radius:8px;
+margin:12px 0;
 }
 
-.material {
-  background: white;
-  padding: 16px;
-  margin: 12px 0;
-  border-radius: 10px;
-  border-left: 4px solid #167b50;
+footer{
+background:#084b32;
+color:white;
+text-align:center;
+padding:20px;
+margin-top:30px;
 }
 
-.material a {
-  color: #126b46;
-  font-weight: bold;
+.small{
+color:#68756d;
+font-size:13px;
 }
 
-.section-title {
-  margin-top: 30px;
-  color: #126b46;
-}
+.hidden{display:none}
 
-.status {
-  background: #fff;
-  padding: 15px;
-  border-radius: 8px;
-  margin: 12px 0;
-}
-
-footer {
-  background: #084b32;
-  color: white;
-  text-align: center;
-  padding: 20px;
-  margin-top: 30px;
-}
-
-.small {
-  color: #68756d;
-  font-size: 13px;
-}
-
-.hidden {
-  display: none;
+@media(max-width:600px){
+.container{padding:12px}
 }
 </style>
 </head>
@@ -152,421 +145,526 @@ footer {
 <body>
 
 <header>
-  <h1>UASP RESEARCH CENTRE</h1>
-  <p>University Academic Success Platform</p>
-  <p>Research, Innovation and Academic Development</p>
-  <p>Managed by Abdullahi Nuraddeen</p>
+<h1>UASP RESEARCH CENTRE</h1>
+<p>University Academic Success Platform</p>
+<p>Research, Innovation and Academic Development</p>
+<p>Managed by Abdullahi Nuraddeen</p>
 </header>
 
 <nav>
-  <a href="index.html">Home</a>
-  <a href="dashboard.html">Dashboard</a>
-  <a href="courses.html">Courses</a>
-  <a href="exams.html">Examinations</a>
-  <a href="semester.html">Semester</a>
-  <a href="certificates.html">Certificates</a>
-  <a href="admin.html">Admin</a>
+<a href="index.html">Home</a>
+<a href="dashboard.html">Dashboard</a>
+<a href="courses.html">Courses</a>
+<a href="exams.html">Examinations</a>
+<a href="semester.html">Semester</a>
+<a href="certificates.html">Certificates</a>
+<a href="admin.html">Admin</a>
 </nav>
 
 <div class="container">
 
-  <section class="intro">
-    <h2>Welcome to the Research Centre</h2>
-    <p>
-      Explore academic research, technical learning materials,
-      research topics, publications and course PDF resources
-      across different faculties and departments in Nigerian
-      universities.
-    </p>
+<section class="intro">
 
-    <input
-      type="search"
-      id="searchInput"
-      class="search-box"
-      placeholder="Search courses, research topics or departments..."
-      oninput="filterContent()"
-    />
+<h2>Welcome to the Research Centre</h2>
 
-    <div id="status" class="status">
-      Connecting to the academic materials database...
-    </div>
-  </section>
+<p>
+Explore academic research, technical learning materials,
+research topics, publications and course PDF resources
+across different faculties and departments in Nigerian
+universities.
+</p>
 
-  <h2 class="section-title">Research Categories</h2>
+<input
+type="search"
+id="searchInput"
+class="search-box"
+placeholder="Search courses, research topics or departments..."
+oninput="filterContent()"
+/>
 
-  <div class="categories" id="categoryCards">
+<div id="status" class="status">
+Connecting to the academic materials database...
+</div>
 
-    <div class="card research-card" data-category="management">
-      <h3>Accounting, Finance and Business Administration</h3>
-      <p>
-        Financial accounting, auditing, taxation, banking,
-        financial management, entrepreneurship and business
-        administration.
-      </p>
-      <button onclick="showResearch('management')">
-        Explore Research
-      </button>
-    </div>
+</section>
 
-    <div class="card research-card" data-category="social">
-      <h3>Economics, Sociology and Political Science</h3>
-      <p>
-        Economic development, inflation, unemployment,
-        social change, governance, public policy and
-        political institutions.
-      </p>
-      <button onclick="showResearch('social')">
-        Explore Research
-      </button>
-    </div>
+<h2 class="section-title">Research Categories</h2>
 
-    <div class="card research-card" data-category="engineering">
-      <h3>Engineering and Technical Learning</h3>
-      <p>
-        Electrical, mechanical, civil and computer engineering,
-        renewable energy, technical drawing and innovation.
-      </p>
-      <button onclick="showResearch('engineering')">
-        Explore Research
-      </button>
-    </div>
+<div class="categories" id="categoryCards">
 
-    <div class="card research-card" data-category="science">
-      <h3>Physics, Chemistry, Biology and Mathematics</h3>
-      <p>
-        Scientific investigation, laboratory studies,
-        environmental science, energy, genetics and
-        mathematical applications.
-      </p>
-      <button onclick="showResearch('science')">
-        Explore Research
-      </button>
-    </div>
+<div class="card research-card">
+<h3>Accounting, Finance and Business Administration</h3>
+<p>
+Financial accounting, auditing, taxation, banking,
+financial management, entrepreneurship and business
+administration.
+</p>
+<button onclick="showResearch('management')">
+Explore Research
+</button>
+</div>
 
-    <div class="card research-card" data-category="education">
-      <h3>Educational Research and Curriculum Studies</h3>
-      <p>
-        Teaching methods, educational psychology,
-        curriculum development, assessment and
-        classroom management.
-      </p>
-      <button onclick="showResearch('education')">
-        Explore Research
-      </button>
-    </div>
+<div class="card research-card">
+<h3>Economics, Sociology and Political Science</h3>
+<p>
+Economic development, inflation, unemployment,
+social change, governance, public policy and
+political institutions.
+</p>
+<button onclick="showResearch('social')">
+Explore Research
+</button>
+</div>
 
-  </div>
+<div class="card research-card">
+<h3>Engineering and Technical Learning</h3>
+<p>
+Electrical, mechanical, civil and computer engineering,
+renewable energy, technical drawing and innovation.
+</p>
+<button onclick="showResearch('engineering')">
+Explore Research
+</button>
+</div>
 
-  <h2 class="section-title">Research Topics and Academic Resources</h2>
+<div class="card research-card">
+<h3>Physics, Chemistry, Biology and Mathematics</h3>
+<p>
+Scientific investigation, laboratory studies,
+environmental science, energy, genetics and
+mathematical applications.
+</p>
+<button onclick="showResearch('science')">
+Explore Research
+</button>
+</div>
 
-  <div id="researchDetails" class="intro">
-    <p>Select a research category above to explore suggested topics and academic research links.</p>
-  </div>
+<div class="card research-card">
+<h3>Educational Research and Curriculum Studies</h3>
+<p>
+Teaching methods, educational psychology,
+curriculum development, assessment and
+classroom management.
+</p>
+<button onclick="showResearch('education')">
+Explore Research
+</button>
+</div>
 
-  <h2 class="section-title">Published Course PDF Materials</h2>
+</div>
 
-  <p>
-    Course notes and PDF materials published by the administrator
-    will appear below automatically.
-  </p>
+<h2 class="section-title">Research Topics and Academic Resources</h2>
 
-  <div id="courseMaterials">
-    <div class="status">Loading published PDF materials...</div>
-  </div>
+<div id="researchDetails" class="intro">
+<p>Select a research category above to explore suggested topics and academic research links.</p>
+</div>
 
-  <h2 class="section-title">Academic Research Search</h2>
+<h2 class="section-title">Published Course PDF Materials</h2>
 
-  <div class="card">
-    <p>
-      Search academic papers and publications using Google Scholar.
-      Always check the author, publication date and source before
-      using a paper in academic work.
-    </p>
+<p>
+Course notes and PDF materials published by the administrator
+will appear below automatically.
+</p>
 
-    <a
-      class="research-link"
-      href="https://scholar.google.com/"
-      target="_blank"
-      rel="noopener"
-    >
-      Open Google Scholar
-    </a>
+<div id="courseMaterials">
+<div class="status">Loading published course PDF materials...</div>
+</div>
 
-    <a
-      class="research-link"
-      href="https://eric.ed.gov/"
-      target="_blank"
-      rel="noopener"
-    >
-      Education Research (ERIC)
-    </a>
+<h2 class="section-title">Published Research PDF Library</h2>
 
-    <a
-      class="research-link"
-      href="https://doaj.org/"
-      target="_blank"
-      rel="noopener"
-    >
-      Open Access Journals
-    </a>
-  </div>
+<p>
+Research PDFs uploaded by the administrator will appear here
+under their respective research categories.
+</p>
+
+<div id="publishedResearch">
+<div class="status">Loading published research PDFs...</div>
+</div>
+
+<h2 class="section-title">Academic Research Search</h2>
+
+<div class="card">
+
+<p>
+Search academic papers and publications using Google Scholar
+and open-access journals. Always check the author,
+publication date and source before using a paper in academic work.
+</p>
+
+<a class="research-link"
+href="https://scholar.google.com/"
+target="_blank" rel="noopener">
+Open Google Scholar
+</a>
+
+<a class="research-link"
+href="https://doaj.org/"
+target="_blank" rel="noopener">
+Open Access Journals
+</a>
+
+<a class="research-link"
+href="https://www.unesco.org/en/education"
+target="_blank" rel="noopener">
+UNESCO Education Resources
+</a>
+
+<a class="research-link"
+href="https://eric.ed.gov/"
+target="_blank" rel="noopener">
+Education Research (ERIC)
+</a>
+
+</div>
 
 </div>
 
 <footer>
-  <p>University Academic Success Platform</p>
-  <p>Research and Academic Learning Centre</p>
-  <p>Administrator: Abdullahi Nuraddeen</p>
+<p>University Academic Success Platform</p>
+<p>Research and Academic Learning Centre</p>
+<p>Administrator: Abdullahi Nuraddeen</p>
 </footer>
 
 <script>
+
 const SUPABASE_URL =
-  "https://fkmwwpryycgialhcsbiz.supabase.co";
+"https://fkmwwpryycgialhcsbiz.supabase.co";
 
 const SUPABASE_KEY =
-  "sb_publishable_PXB-BsfEtjPUNdrq3Tkerg_UJsbRnz5";
+"sb_publishable_PXB-BsfEtjPUNdrq3Tkerg_UJsbRnz5";
 
 const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
+SUPABASE_URL,
+SUPABASE_KEY
 );
 
 const researchData = {
-  management: {
-    title: "Accounting, Finance and Business Administration",
-    topics: [
-      "The effect of financial record keeping on small business performance",
-      "Budgeting and financial control in organisations",
-      "The role of auditing in preventing financial irregularities",
-      "Financial inclusion and access to banking services",
-      "Entrepreneurship and youth employment in Nigeria",
-      "Working capital management in small businesses",
-      "The impact of taxation on business development"
-    ]
-  },
 
-  social: {
-    title: "Economics, Sociology and Political Science",
-    topics: [
-      "Causes and effects of inflation in Nigeria",
-      "Unemployment and economic development",
-      "Poverty reduction and social development",
-      "Social media and youth participation in politics",
-      "Local government administration and development",
-      "The role of education in social mobility",
-      "Public policy and national economic development"
-    ]
-  },
+management:{
+title:"Accounting, Finance and Business Administration",
+topics:[
+"The effect of financial record keeping on small business performance",
+"Budgeting and financial control in organisations",
+"The role of auditing in preventing financial irregularities",
+"Financial inclusion and access to banking services",
+"Entrepreneurship and youth employment in Nigeria",
+"Working capital management in small businesses",
+"The impact of taxation on business development"
+]
+},
 
-  engineering: {
-    title: "Engineering and Technical Learning",
-    topics: [
-      "Renewable energy development in Nigeria",
-      "Solar energy systems and applications",
-      "Water supply and treatment technologies",
-      "Sustainable building materials",
-      "Electrical power distribution and efficiency",
-      "Mechanical systems and industrial maintenance",
-      "Computer engineering and automation"
-    ]
-  },
+social:{
+title:"Economics, Sociology and Political Science",
+topics:[
+"Causes and effects of inflation in Nigeria",
+"Unemployment and economic development",
+"Poverty reduction and social development",
+"Social media and youth participation in politics",
+"Local government administration and development",
+"The role of education in social mobility",
+"Public policy and national economic development"
+]
+},
 
-  science: {
-    title: "Physics, Chemistry, Biology and Mathematics",
-    topics: [
-      "Applications of physics in renewable energy",
-      "Water quality and chemical analysis",
-      "Environmental pollution and its effects",
-      "Biodiversity and conservation",
-      "Genetics and inheritance",
-      "Applications of mathematics in scientific research",
-      "Laboratory safety and scientific investigation"
-    ]
-  },
+engineering:{
+title:"Engineering and Technical Learning",
+topics:[
+"Renewable energy development in Nigeria",
+"Solar energy systems and applications",
+"Water supply and treatment technologies",
+"Sustainable building materials",
+"Electrical power distribution and efficiency",
+"Mechanical systems and industrial maintenance",
+"Computer engineering and automation"
+]
+},
 
-  education: {
-    title: "Educational Research and Curriculum Studies",
-    topics: [
-      "Student-centred teaching methods",
-      "The use of technology in classroom learning",
-      "Curriculum development and implementation",
-      "Continuous assessment in Nigerian schools",
-      "Classroom management and student participation",
-      "Educational psychology and learning outcomes",
-      "Inclusive education and learning support"
-    ]
-  }
+science:{
+title:"Physics, Chemistry, Biology and Mathematics",
+topics:[
+"Applications of physics in renewable energy",
+"Water quality and chemical analysis",
+"Environmental pollution and its effects",
+"Biodiversity and conservation",
+"Genetics and inheritance",
+"Applications of mathematics in scientific research",
+"Laboratory safety and scientific investigation"
+]
+},
+
+education:{
+title:"Educational Research and Curriculum Studies",
+topics:[
+"Student-centred teaching methods",
+"The use of technology in classroom learning",
+"Curriculum development and implementation",
+"Continuous assessment in Nigerian schools",
+"Classroom management and student participation",
+"Educational psychology and learning outcomes",
+"Inclusive education and learning support"
+]
+}
+
 };
 
-function showResearch(category) {
-  const data = researchData[category];
-  if (!data) return;
-
-  let html = `
-    <h2>${data.title}</h2>
-    <p>Suggested academic research topics:</p>
-    <ol>
-  `;
-
-  data.topics.forEach(topic => {
-    html += `<li>${escapeHTML(topic)}</li>`;
-  });
-
-  const scholarQuery = encodeURIComponent(data.title);
-
-  html += `
-    </ol>
-    <a class="research-link"
-       href="https://scholar.google.com/scholar?q=${scholarQuery}"
-       target="_blank" rel="noopener">
-       Search Publications
-    </a>
-  `;
-
-  document.getElementById("researchDetails").innerHTML = html;
+function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,char=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+})[char]);
 }
 
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
+function showResearch(category){
+
+const data=researchData[category];
+if(!data)return;
+
+let html=`
+<h2>${escapeHTML(data.title)}</h2>
+<p>Suggested academic research topics:</p>
+<ol>
+`;
+
+data.topics.forEach(topic=>{
+html+=`<li>${escapeHTML(topic)}</li>`;
+});
+
+const scholarQuery=encodeURIComponent(data.title);
+
+html+=`
+</ol>
+<a class="research-link"
+href="https://scholar.google.com/scholar?q=${scholarQuery}"
+target="_blank" rel="noopener">
+Search Publications
+</a>
+`;
+
+document.getElementById("researchDetails").innerHTML=html;
+
 }
 
-function getCategory(faculty) {
-  const value = String(faculty || "").toLowerCase();
+function getCategory(faculty){
 
-  if (value.includes("management") ||
-      value.includes("account")) return "management";
+const value=String(faculty||"").toLowerCase();
 
-  if (value.includes("social") ||
-      value.includes("econom")) return "social";
+if(value.includes("management")||
+value.includes("account"))return "management";
 
-  if (value.includes("engineering")) return "engineering";
+if(value.includes("social")||
+value.includes("econom"))return "social";
 
-  if (value.includes("education")) return "education";
+if(value.includes("engineering"))return "engineering";
 
-  if (value.includes("science")) return "science";
+if(value.includes("education"))return "education";
 
-  return "other";
+if(value.includes("science"))return "science";
+
+return "other";
+
 }
 
-async function loadCourseMaterials() {
-  const container = document.getElementById("courseMaterials");
-  const status = document.getElementById("status");
+/* LOAD COURSE PDF MATERIALS */
 
-  try {
-    const { data, error } = await db
-      .from("courses")
-      .select(
-        "id,course_code,course_title,faculty,department,level,description,pdf_url,is_published"
-      )
-      .eq("is_published", true)
-      .not("pdf_url", "is", null)
-      .order("faculty");
+async function loadCourseMaterials(){
 
-    if (error) throw error;
+const container=document.getElementById("courseMaterials");
+const status=document.getElementById("status");
 
-    if (!data || data.length === 0) {
-      container.innerHTML = `
-        <div class="status">
-          No published course PDFs are available yet.
-          The administrator can upload materials through admin.html.
-        </div>
-      `;
+try{
 
-      status.textContent = "Database connected successfully.";
-      return;
-    }
+const {data,error}=await db
+.from("courses")
+.select("id,course_code,course_title,faculty,department,level,description,pdf_url,is_published")
+.eq("is_published",true)
+.not("pdf_url","is",null)
+.order("faculty");
 
-    container.innerHTML = "";
+if(error)throw error;
 
-    data.forEach(course => {
-      const category = getCategory(course.faculty);
+if(!data||data.length===0){
 
-      const item = document.createElement("div");
-      item.className = "material";
-      item.dataset.search = [
-        course.course_code,
-        course.course_title,
-        course.faculty,
-        course.department,
-        course.level
-      ].join(" ").toLowerCase();
+container.innerHTML=`
+<div class="status">
+No published course PDFs are available yet.
+</div>
+`;
 
-      const title = escapeHTML(
-        course.course_title || course.course_code || "Course material"
-      );
+status.textContent="Database connected successfully.";
+return;
 
-      const code = escapeHTML(course.course_code || "");
-      const faculty = escapeHTML(course.faculty || "Not specified");
-      const department = escapeHTML(course.department || "Not specified");
-      const level = escapeHTML(course.level ?? "Not specified");
-      const description = escapeHTML(course.description || "");
-
-      item.innerHTML = `
-        <h3>${title}</h3>
-        <p><strong>Course Code:</strong> ${code}</p>
-        <p><strong>Faculty:</strong> ${faculty}</p>
-        <p><strong>Department:</strong> ${department}</p>
-        <p><strong>Level:</strong> ${level}</p>
-        <p>${description}</p>
-        <a href="${escapeHTML(course.pdf_url)}"
-           target="_blank" rel="noopener">
-           Open PDF Material
-        </a>
-      `;
-
-      container.appendChild(item);
-    });
-
-    status.textContent =
-      "Database connected. Published PDF materials loaded: " + data.length;
-
-  } catch (error) {
-    console.error("Research materials error:", error);
-
-    container.innerHTML = `
-      <div class="status">
-        Unable to load PDF materials.
-        Please check your internet connection and Supabase permissions.
-        <p>${escapeHTML(error.message || "Unknown database error")}</p>
-      </div>
-    `;
-
-    status.textContent = "Could not load materials from Supabase.";
-  }
 }
 
-function filterContent() {
-  const query = document
-    .getElementById("searchInput")
-    .value.toLowerCase()
-    .trim();
+container.innerHTML="";
 
-  document.querySelectorAll(".research-card").forEach(card => {
-    card.classList.toggle(
-      "hidden",
-      !card.innerText.toLowerCase().includes(query)
-    );
-  });
+data.forEach(course=>{
 
-  document.querySelectorAll(".material").forEach(item => {
-    const searchable = (
-      item.dataset.search || item.innerText
-    ).toLowerCase();
+const item=document.createElement("div");
+item.className="material";
 
-    item.classList.toggle(
-      "hidden",
-      !searchable.includes(query)
-    );
-  });
+item.dataset.search=[
+course.course_code,
+course.course_title,
+course.faculty,
+course.department,
+course.level,
+course.description
+].join(" ").toLowerCase();
+
+item.innerHTML=`
+<h3>${escapeHTML(course.course_title||course.course_code||"Course material")}</h3>
+<p><strong>Course Code:</strong> ${escapeHTML(course.course_code||"")}</p>
+<p><strong>Faculty:</strong> ${escapeHTML(course.faculty||"Not specified")}</p>
+<p><strong>Department:</strong> ${escapeHTML(course.department||"Not specified")}</p>
+<p><strong>Level:</strong> ${escapeHTML(course.level??"Not specified")}</p>
+<p>${escapeHTML(course.description||"")}</p>
+<a href="${escapeHTML(course.pdf_url)}"
+target="_blank" rel="noopener">
+Open PDF Material
+</a>
+`;
+
+container.appendChild(item);
+
+});
+
+status.textContent=
+"Database connected. Published PDF materials loaded: "+data.length;
+
+}catch(error){
+
+console.error(error);
+
+container.innerHTML=`
+<div class="status">
+Unable to load course PDF materials:
+${escapeHTML(error.message)}
+</div>
+`;
+
+status.textContent="Could not load course materials from Supabase.";
+
 }
+
+}
+
+/* LOAD SEPARATE RESEARCH PDF MATERIALS */
+
+async function loadPublishedResearch(){
+
+const container=document.getElementById("publishedResearch");
+
+try{
+
+const {data,error}=await db
+.from("research_materials")
+.select("id,title,category,faculty,department,description,pdf_url,is_published,created_at")
+.eq("is_published",true)
+.not("pdf_url","is",null)
+.order("created_at",{ascending:false});
+
+if(error)throw error;
+
+if(!data||data.length===0){
+
+container.innerHTML=`
+<div class="status">
+No published research PDFs are available yet.
+The administrator can upload research materials through admin.html.
+</div>
+`;
+
+return;
+
+}
+
+container.innerHTML="";
+
+data.forEach(item=>{
+
+const card=document.createElement("div");
+card.className="material";
+
+card.dataset.search=[
+item.title,
+item.category,
+item.faculty,
+item.department,
+item.description
+].join(" ").toLowerCase();
+
+card.innerHTML=`
+<h3>${escapeHTML(item.title)}</h3>
+<p><strong>Category:</strong> ${escapeHTML(item.category)}</p>
+<p><strong>Faculty:</strong> ${escapeHTML(item.faculty||"Not specified")}</p>
+<p><strong>Department:</strong> ${escapeHTML(item.department||"Not specified")}</p>
+<p>${escapeHTML(item.description||"")}</p>
+<a href="${escapeHTML(item.pdf_url)}"
+target="_blank" rel="noopener">
+Open Research PDF
+</a>
+`;
+
+container.appendChild(card);
+
+});
+
+}catch(error){
+
+console.error("Research PDF loading error:",error);
+
+container.innerHTML=`
+<div class="status">
+Unable to load research PDFs.
+${escapeHTML(error.message||"Unknown database error")}
+</div>
+`;
+
+}
+
+}
+
+/* SEARCH COURSE AND RESEARCH MATERIALS */
+
+function filterContent(){
+
+const query=document
+.getElementById("searchInput")
+.value.toLowerCase()
+.trim();
+
+document.querySelectorAll(".research-card").forEach(card=>{
+
+card.classList.toggle(
+"hidden",
+!card.innerText.toLowerCase().includes(query)
+);
+
+});
+
+document.querySelectorAll(".material").forEach(item=>{
+
+const searchable=(
+item.dataset.search||item.innerText
+).toLowerCase();
+
+item.classList.toggle(
+"hidden",
+!searchable.includes(query)
+);
+
+});
+
+}
+
+/* START DATABASE LOADING */
 
 loadCourseMaterials();
+loadPublishedResearch();
+
 </script>
 
 </body>
