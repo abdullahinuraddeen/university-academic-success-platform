@@ -4,99 +4,451 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UASP Administrator</title>
+<title>UASP Administration</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-body {
- margin:0;
- font-family:Arial,sans-serif;
- background:#f1f6f2;
- color:#24382d;
-}
-header {
- background:#125f40;
- color:white;
- padding:25px;
- text-align:center;
-}
-main {
- max-width:850px;
- margin:20px auto;
- padding:15px;
-}
-.card {
- background:white;
- padding:20px;
- margin:15px 0;
- border-radius:12px;
- box-shadow:0 2px 8px #0001;
-}
-button {
- background:#167b50;
- color:white;
- border:0;
- padding:12px 18px;
- border-radius:7px;
-}
-input {
- padding:12px;
- width:90%;
- border:1px solid #ccc;
- border-radius:7px;
-}
-a {
- color:#167b50;
-}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f1f6f2;color:#26382d}
+header{background:#125f40;color:white;text-align:center;padding:22px}
+main{max-width:950px;margin:auto;padding:16px}
+.card{background:white;padding:20px;margin:16px 0;border-radius:12px;box-shadow:0 2px 8px #0001}
+h2{color:#126b46}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 15px;border:1px solid #ccd5ce;border-radius:7px;font:inherit}
+textarea{min-height:85px}
+button{background:#167b50;color:white;border:0;padding:12px 17px;border-radius:7px;cursor:pointer;margin:4px}
+button.secondary{background:#52675a}
+button.danger{background:#a83232}
+button:disabled{opacity:.5}
+.status{padding:12px;background:#edf5ef;border-radius:7px;margin:12px 0;white-space:pre-wrap}
+.course{border:1px solid #dce5de;padding:14px;border-radius:9px;margin:12px 0}
+.course h3{margin-top:0;color:#126b46}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+small{color:#52675a}
+.hidden{display:none}
+a{color:#126b46}
+@media(max-width:600px){.row{grid-template-columns:1fr}}
 </style>
 </head>
-<body>
 
+<body>
 <header>
 <h1>UASP ADMINISTRATION</h1>
 <p>University Academic Success Platform</p>
+<p>Administrator: Abdullahi Nuraddeen</p>
 </header>
 
 <main>
+
+<div class="card" id="loginCard">
+<h2>Administrator Login</h2>
+<p>Sign in using your administrator Gmail and Supabase password.</p>
+
+<label>Email</label>
+<input id="email" type="email"
+placeholder="Administrator Gmail">
+
+<label>Password</label>
+<input id="password" type="password"
+placeholder="Your password">
+
+<button id="loginButton" onclick="login()">Sign In</button>
+<div class="status" id="loginStatus">Please sign in.</div>
+</div>
+
+<div id="adminArea" class="hidden">
 
 <div class="card">
 <h2>Administrator Profile</h2>
 <p>Name: Abdullahi Nuraddeen</p>
 <p>Role: Platform Administrator</p>
-</div>
-
-<div class="card">
-<h2>Student Management</h2>
-<p>Manage student registration and academic profiles.</p>
-<a href="index.html">Registration Page</a>
-</div>
-
-<div class="card">
-<h2>University Management</h2>
-<p>Manage universities, faculties and departments.</p>
+<p id="signedEmail"></p>
+<button class="secondary" onclick="logout()">Sign Out</button>
 </div>
 
 <div class="card">
 <h2>Course Management</h2>
-<p>Manage courses, tutorials and PDF research materials.</p>
+<p>Add a course or select an existing course to edit its information and materials.</p>
+
+<div class="status" id="courseStatus">Loading courses...</div>
+
+<label>Select existing course to edit</label>
+<select id="existingCourse" onchange="editSelectedCourse()">
+<option value="">Create a new course</option>
+</select>
+
+<form id="courseForm" onsubmit="saveCourse(event)">
+
+<input type="hidden" id="courseId">
+
+<label>Course Code *</label>
+<input id="courseCode" required placeholder="Example: CSC101">
+
+<label>Course Title *</label>
+<input id="courseTitle" required placeholder="Example: Introduction to Computer Science">
+
+<div class="row">
+<div>
+<label>Faculty</label>
+<input id="faculty" placeholder="Science">
+</div>
+<div>
+<label>Department</label>
+<input id="department" placeholder="Computer Science">
+</div>
+</div>
+
+<label>Level</label>
+<select id="level">
+<option value="">Select level</option>
+<option value="100">100 Level</option>
+<option value="200">200 Level</option>
+<option value="300">300 Level</option>
+<option value="400">400 Level</option>
+<option value="500">500 Level</option>
+<option value="600">600 Level</option>
+</select>
+
+<label>Course Description</label>
+<textarea id="description" placeholder="Write course details..."></textarea>
+
+<hr>
+
+<h3>Optional Tutorial Video</h3>
+<p><small>Upload a video OR provide an external video link.</small></p>
+
+<label>Upload video</label>
+<input id="videoFile" type="file" accept="video/*">
+
+<label>Or paste video link</label>
+<input id="videoUrl" type="url" placeholder="https://...">
+
+<hr>
+
+<h3>Optional PDF Learning Material</h3>
+<p><small>Upload a PDF OR provide an external PDF link.</small></p>
+
+<label>Upload PDF</label>
+<input id="pdfFile" type="file" accept="application/pdf,.pdf">
+
+<label>Or paste PDF link</label>
+<input id="pdfUrl" type="url" placeholder="https://...">
+
+<hr>
+
+<label>
+<input id="published" type="checkbox" checked
+style="width:auto;margin-right:8px">
+Publish this course for students
+</label>
+
+<div>
+<button type="submit" id="saveButton">Save Course</button>
+<button type="button" class="secondary" onclick="resetForm()">Clear Form</button>
+</div>
+
+</form>
 </div>
 
 <div class="card">
-<h2>Examination Management</h2>
-<p>Manage examinations, student scores and pass status.</p>
-<a href="exams.html">Examination Centre</a>
+<h2>Published and Saved Courses</h2>
+<div id="courseList"></div>
 </div>
 
 <div class="card">
-<h2>Certificates</h2>
-<p>Manage student achievement certificates.</p>
-<a href="certificates.html">Certificate Centre</a>
+<h2>Other Administration Sections</h2>
+<p><a href="index.html">Student Registration</a></p>
+<p><a href="dashboard.html">Student Dashboard</a></p>
+<p><a href="exams.html">Examination Centre</a></p>
+<p><a href="certificates.html">Certificate Centre</a></p>
 </div>
 
-<div class="card">
-<h2>Academic Reports</h2>
-<p>Monitor academic performance and semester progress.</p>
 </div>
-
 </main>
+
+<script>
+const SUPABASE_URL =
+"https://fkmwwpryycgialhcsbiz.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_PXB-BsfEtjPUNdrq3Tkerg_UJsbRnz5";
+
+const ADMIN_EMAIL =
+"abdullahinuraddeen234@gmail.com";
+
+const db = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
+
+let allCourses = [];
+
+function el(id){
+return document.getElementById(id);
+}
+
+function showStatus(id,message){
+el(id).textContent = message;
+}
+
+function safe(value){
+return String(value ?? "").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",
+'"':"&quot;","'":"&#039;"
+})[c]);
+}
+
+async function checkSession(){
+const {data,error}=await db.auth.getSession();
+
+if(error){
+showStatus("loginStatus",error.message);
+return;
+}
+
+if(data.session){
+if(data.session.user.email.toLowerCase() !== ADMIN_EMAIL){
+await db.auth.signOut();
+showStatus("loginStatus","This account is not the authorised administrator.");
+return;
+}
+openAdmin(data.session.user.email);
+}
+}
+
+async function login(){
+const email=el("email").value.trim().toLowerCase();
+const password=el("password").value;
+
+if(!email || !password){
+showStatus("loginStatus","Enter your email and password.");
+return;
+}
+
+el("loginButton").disabled=true;
+showStatus("loginStatus","Signing in...");
+
+const {data,error}=await db.auth.signInWithPassword({
+email,password
+});
+
+el("loginButton").disabled=false;
+
+if(error){
+showStatus("loginStatus","Login failed: "+error.message);
+return;
+}
+
+if(data.user.email.toLowerCase() !== ADMIN_EMAIL){
+await db.auth.signOut();
+showStatus("loginStatus","Access denied. This is not the administrator account.");
+return;
+}
+
+openAdmin(data.user.email);
+}
+
+function openAdmin(email){
+el("loginCard").classList.add("hidden");
+el("adminArea").classList.remove("hidden");
+el("signedEmail").textContent="Signed in as: "+email;
+loadCourses();
+}
+
+async function logout(){
+await db.auth.signOut();
+location.reload();
+}
+
+function resetForm(){
+el("courseForm").reset();
+el("courseId").value="";
+el("existingCourse").value="";
+el("published").checked=true;
+el("saveButton").textContent="Save Course";
+}
+
+function editSelectedCourse(){
+const id=el("existingCourse").value;
+
+if(!id){
+resetForm();
+return;
+}
+
+const course=allCourses.find(c=>String(c.id)===id);
+if(!course)return;
+
+el("courseId").value=course.id;
+el("courseCode").value=course.course_code||"";
+el("courseTitle").value=course.course_title||"";
+el("faculty").value=course.faculty||"";
+el("department").value=course.department||"";
+el("level").value=course.level||"";
+el("description").value=course.description||"";
+el("videoUrl").value=course.video_url||"";
+el("pdfUrl").value=course.pdf_url||"";
+el("published").checked=course.is_published===true;
+el("saveButton").textContent="Update Course";
+}
+
+async function uploadMaterial(file,courseCode,kind){
+if(!file)return "";
+
+const cleanCode=courseCode.replace(/[^a-zA-Z0-9_-]/g,"_");
+const cleanName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+const path=cleanCode+"/"+Date.now()+"_"+kind+"_"+cleanName;
+
+const {error}=await db.storage
+.from("course-materials")
+.upload(path,file,{upsert:false});
+
+if(error)throw new Error("Upload failed: "+error.message);
+
+const {data}=db.storage
+.from("course-materials")
+.getPublicUrl(path);
+
+return data.publicUrl;
+}
+
+async function saveCourse(event){
+event.preventDefault();
+
+const {data:sessionData}=await db.auth.getSession();
+const user=sessionData.session?.user;
+
+if(!user || user.email.toLowerCase()!==ADMIN_EMAIL){
+alert("Administrator login is required.");
+return;
+}
+
+const code=el("courseCode").value.trim();
+const title=el("courseTitle").value.trim();
+
+if(!code || !title){
+alert("Course code and title are required.");
+return;
+}
+
+el("saveButton").disabled=true;
+showStatus("courseStatus","Saving course and optional materials...");
+
+try{
+let videoUrl=el("videoUrl").value.trim();
+let pdfUrl=el("pdfUrl").value.trim();
+
+const videoFile=el("videoFile").files[0];
+const pdfFile=el("pdfFile").files[0];
+
+if(videoFile){
+videoUrl=await uploadMaterial(videoFile,code,"video");
+}
+
+if(pdfFile){
+if(pdfFile.type!=="application/pdf" &&
+!pdfFile.name.toLowerCase().endsWith(".pdf")){
+throw new Error("Please select a PDF file.");
+}
+pdfUrl=await uploadMaterial(pdfFile,code,"pdf");
+}
+
+const record={
+course_code:code,
+course_title:title,
+faculty:el("faculty").value.trim(),
+department:el("department").value.trim(),
+level:el("level").value,
+description:el("description").value.trim(),
+video_url:videoUrl||null,
+pdf_url:pdfUrl||null,
+is_published:el("published").checked
+};
+
+const id=el("courseId").value;
+let result;
+
+if(id){
+result=await db.from("courses")
+.update(record)
+.eq("id",id);
+}else{
+result=await db.from("courses").insert(record);
+}
+
+if(result.error)throw result.error;
+
+showStatus("courseStatus","Course saved successfully.");
+resetForm();
+await loadCourses();
+
+}catch(error){
+showStatus("courseStatus","Error: "+error.message);
+}
+
+el("saveButton").disabled=false;
+}
+
+async function loadCourses(){
+showStatus("courseStatus","Loading courses...");
+
+const {data,error}=await db
+.from("courses")
+.select("*");
+
+if(error){
+showStatus("courseStatus","Could not load courses: "+error.message);
+return;
+}
+
+allCourses=data||[];
+
+const selector=el("existingCourse");
+selector.innerHTML='<option value="">Create a new course</option>';
+
+allCourses.forEach(course=>{
+const option=document.createElement("option");
+option.value=course.id;
+option.textContent=(course.course_code||"")+
+" - "+(course.course_title||"Untitled");
+selector.appendChild(option);
+});
+
+const list=el("courseList");
+list.innerHTML="";
+
+if(allCourses.length===0){
+list.textContent="No courses have been added.";
+}else{
+allCourses.forEach(course=>{
+const card=document.createElement("div");
+card.className="course";
+
+card.innerHTML=`
+<h3>${safe(course.course_code)} - ${safe(course.course_title)}</h3>
+<p>Faculty: ${safe(course.faculty)}</p>
+<p>Department: ${safe(course.department)}</p>
+<p>Level: ${safe(course.level)}</p>
+<p>Status: ${course.is_published?"Published":"Not published"}</p>
+<p>Video: ${course.video_url?"Available":"Not added"}</p>
+<p>PDF: ${course.pdf_url?"Available":"Not added"}</p>
+<button type="button" onclick="selectCourse('${safe(course.id)}')">Edit course</button>
+`;
+list.appendChild(card);
+});
+}
+
+showStatus("courseStatus",allCourses.length+" course(s) loaded.");
+}
+
+function selectCourse(id){
+el("existingCourse").value=String(id);
+editSelectedCourse();
+window.scrollTo({top:0,behavior:"smooth"});
+}
+
+checkSession();
+</script>
 
 </body>
 </html>
