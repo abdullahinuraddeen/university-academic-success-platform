@@ -6,7 +6,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UASP Administration</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial;background:#f1f6f2;color:#26382d}
@@ -27,6 +26,7 @@ button:disabled{opacity:.5}
 small{color:#52675a}
 .hidden{display:none}
 a{color:#126b46}
+hr{border:0;border-top:1px solid #ddd;margin:22px 0}
 @media(max-width:600px){.row{grid-template-columns:1fr}}
 </style>
 </head>
@@ -43,15 +43,10 @@ a{color:#126b46}
 <div class="card" id="loginCard">
 <h2>Administrator Login</h2>
 <p>Sign in using your administrator Gmail and Supabase password.</p>
-
 <label>Email</label>
-<input id="email" type="email"
-placeholder="Administrator Gmail">
-
+<input id="email" type="email" placeholder="Administrator Gmail">
 <label>Password</label>
-<input id="password" type="password"
-placeholder="Your password">
-
+<input id="password" type="password" placeholder="Your password">
 <button id="loginButton" onclick="login()">Sign In</button>
 <div class="status" id="loginStatus">Please sign in.</div>
 </div>
@@ -66,10 +61,10 @@ placeholder="Your password">
 <button class="secondary" onclick="logout()">Sign Out</button>
 </div>
 
+<!-- COURSE MANAGEMENT -->
 <div class="card">
 <h2>Course Management</h2>
 <p>Add a course or select an existing course to edit its information and materials.</p>
-
 <div class="status" id="courseStatus">Loading courses...</div>
 
 <label>Select existing course to edit</label>
@@ -78,14 +73,13 @@ placeholder="Your password">
 </select>
 
 <form id="courseForm" onsubmit="saveCourse(event)">
-
 <input type="hidden" id="courseId">
 
 <label>Course Code *</label>
 <input id="courseCode" required placeholder="Example: CSC101">
 
 <label>Course Title *</label>
-<input id="courseTitle" required placeholder="Example: Introduction to Computer Science">
+<input id="courseTitle" required placeholder="Course title">
 
 <div class="row">
 <div>
@@ -110,43 +104,29 @@ placeholder="Your password">
 </select>
 
 <label>Course Description</label>
-<textarea id="description" placeholder="Write course details..."></textarea>
+<textarea id="description"></textarea>
 
 <hr>
-
 <h3>Optional Tutorial Video</h3>
-<p><small>Upload a video OR provide an external video link.</small></p>
-
 <label>Upload video</label>
 <input id="videoFile" type="file" accept="video/*">
-
 <label>Or paste video link</label>
 <input id="videoUrl" type="url" placeholder="https://...">
 
 <hr>
-
 <h3>Optional PDF Learning Material</h3>
-<p><small>Upload a PDF OR provide an external PDF link.</small></p>
-
 <label>Upload PDF</label>
 <input id="pdfFile" type="file" accept="application/pdf,.pdf">
-
 <label>Or paste PDF link</label>
 <input id="pdfUrl" type="url" placeholder="https://...">
 
-<hr>
-
 <label>
-<input id="published" type="checkbox" checked
-style="width:auto;margin-right:8px">
+<input id="published" type="checkbox" checked style="width:auto">
 Publish this course for students
 </label>
 
-<div>
 <button type="submit" id="saveButton">Save Course</button>
 <button type="button" class="secondary" onclick="resetForm()">Clear Form</button>
-</div>
-
 </form>
 </div>
 
@@ -155,10 +135,96 @@ Publish this course for students
 <div id="courseList"></div>
 </div>
 
+<!-- SEPARATE RESEARCH MANAGEMENT -->
+<div class="card">
+<h2>Research Materials Management</h2>
+<p>
+Upload academic research PDFs separately from course notes.
+Choose the appropriate research category.
+</p>
+
+<div class="status" id="researchStatus">
+Research management is ready.
+</div>
+
+<form id="researchForm" onsubmit="saveResearch(event)">
+
+<label>Research Title *</label>
+<input id="researchTitle" required
+placeholder="Example: Renewable Energy Development in Nigeria">
+
+<label>Research Category *</label>
+<select id="researchCategory" required>
+<option value="">Select research category</option>
+<option value="Accounting, Finance and Business Administration">
+Accounting, Finance and Business Administration
+</option>
+<option value="Economics, Sociology and Political Science">
+Economics, Sociology and Political Science
+</option>
+<option value="Engineering and Technical Learning">
+Engineering and Technical Learning
+</option>
+<option value="Physics, Chemistry, Biology and Mathematics">
+Physics, Chemistry, Biology and Mathematics
+</option>
+<option value="Educational Research and Curriculum Studies">
+Educational Research and Curriculum Studies
+</option>
+</select>
+
+<div class="row">
+<div>
+<label>Faculty</label>
+<input id="researchFaculty" placeholder="Example: Science">
+</div>
+<div>
+<label>Department</label>
+<input id="researchDepartment" placeholder="Example: Physics">
+</div>
+</div>
+
+<label>Research Description</label>
+<textarea id="researchDescription"
+placeholder="Describe the research material..."></textarea>
+
+<label>Upload Research PDF</label>
+<input id="researchPdfFile" type="file"
+accept="application/pdf,.pdf">
+
+<label>Or paste an existing PDF link</label>
+<input id="researchPdfUrl" type="url"
+placeholder="https://...">
+
+<label>
+<input id="researchPublished" type="checkbox" checked
+style="width:auto">
+Publish this research material for students
+</label>
+
+<button type="submit" id="researchSaveButton">
+Save Research Material
+</button>
+
+<button type="button" class="secondary"
+onclick="resetResearchForm()">
+Clear Research Form
+</button>
+
+</form>
+</div>
+
+<div class="card">
+<h2>Saved Research Materials</h2>
+<div id="researchList">Loading research materials...</div>
+</div>
+
 <div class="card">
 <h2>Other Administration Sections</h2>
 <p><a href="index.html">Student Registration</a></p>
 <p><a href="dashboard.html">Student Dashboard</a></p>
+<p><a href="courses.html">Courses</a></p>
+<p><a href="research.html">Research Centre</a></p>
 <p><a href="exams.html">Examination Centre</a></p>
 <p><a href="certificates.html">Certificate Centre</a></p>
 </div>
@@ -188,11 +254,11 @@ return document.getElementById(id);
 }
 
 function showStatus(id,message){
-el(id).textContent = message;
+el(id).textContent=message;
 }
 
 function safe(value){
-return String(value ?? "").replace(/[&<>"']/g,c=>({
+return String(value??"").replace(/[&<>"']/g,c=>({
 "&":"&amp;","<":"&lt;",">":"&gt;",
 '"':"&quot;","'":"&#039;"
 })[c]);
@@ -207,7 +273,7 @@ return;
 }
 
 if(data.session){
-if(data.session.user.email.toLowerCase() !== ADMIN_EMAIL){
+if(data.session.user.email.toLowerCase()!==ADMIN_EMAIL){
 await db.auth.signOut();
 showStatus("loginStatus","This account is not the authorised administrator.");
 return;
@@ -220,7 +286,7 @@ async function login(){
 const email=el("email").value.trim().toLowerCase();
 const password=el("password").value;
 
-if(!email || !password){
+if(!email||!password){
 showStatus("loginStatus","Enter your email and password.");
 return;
 }
@@ -239,7 +305,7 @@ showStatus("loginStatus","Login failed: "+error.message);
 return;
 }
 
-if(data.user.email.toLowerCase() !== ADMIN_EMAIL){
+if(data.user.email.toLowerCase()!==ADMIN_EMAIL){
 await db.auth.signOut();
 showStatus("loginStatus","Access denied. This is not the administrator account.");
 return;
@@ -253,6 +319,7 @@ el("loginCard").classList.add("hidden");
 el("adminArea").classList.remove("hidden");
 el("signedEmail").textContent="Signed in as: "+email;
 loadCourses();
+loadResearch();
 }
 
 async function logout(){
@@ -270,7 +337,6 @@ el("saveButton").textContent="Save Course";
 
 function editSelectedCourse(){
 const id=el("existingCourse").value;
-
 if(!id){
 resetForm();
 return;
@@ -292,12 +358,12 @@ el("published").checked=course.is_published===true;
 el("saveButton").textContent="Update Course";
 }
 
-async function uploadMaterial(file,courseCode,kind){
+async function uploadMaterial(file,folder,kind){
 if(!file)return "";
 
-const cleanCode=courseCode.replace(/[^a-zA-Z0-9_-]/g,"_");
+const cleanFolder=String(folder).replace(/[^a-zA-Z0-9_-]/g,"_");
 const cleanName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-const path=cleanCode+"/"+Date.now()+"_"+kind+"_"+cleanName;
+const path=cleanFolder+"/"+Date.now()+"_"+kind+"_"+cleanName;
 
 const {error}=await db.storage
 .from("course-materials")
@@ -318,18 +384,13 @@ event.preventDefault();
 const {data:sessionData}=await db.auth.getSession();
 const user=sessionData.session?.user;
 
-if(!user || user.email.toLowerCase()!==ADMIN_EMAIL){
+if(!user||user.email.toLowerCase()!==ADMIN_EMAIL){
 alert("Administrator login is required.");
 return;
 }
 
 const code=el("courseCode").value.trim();
 const title=el("courseTitle").value.trim();
-
-if(!code || !title){
-alert("Course code and title are required.");
-return;
-}
 
 el("saveButton").disabled=true;
 showStatus("courseStatus","Saving course and optional materials...");
@@ -346,7 +407,7 @@ videoUrl=await uploadMaterial(videoFile,code,"video");
 }
 
 if(pdfFile){
-if(pdfFile.type!=="application/pdf" &&
+if(pdfFile.type!=="application/pdf"&&
 !pdfFile.name.toLowerCase().endsWith(".pdf")){
 throw new Error("Please select a PDF file.");
 }
@@ -369,9 +430,7 @@ const id=el("courseId").value;
 let result;
 
 if(id){
-result=await db.from("courses")
-.update(record)
-.eq("id",id);
+result=await db.from("courses").update(record).eq("id",id);
 }else{
 result=await db.from("courses").insert(record);
 }
@@ -392,9 +451,7 @@ el("saveButton").disabled=false;
 async function loadCourses(){
 showStatus("courseStatus","Loading courses...");
 
-const {data,error}=await db
-.from("courses")
-.select("*");
+const {data,error}=await db.from("courses").select("*");
 
 if(error){
 showStatus("courseStatus","Could not load courses: "+error.message);
@@ -409,8 +466,7 @@ selector.innerHTML='<option value="">Create a new course</option>';
 allCourses.forEach(course=>{
 const option=document.createElement("option");
 option.value=course.id;
-option.textContent=(course.course_code||"")+
-" - "+(course.course_title||"Untitled");
+option.textContent=(course.course_code||"")+" - "+(course.course_title||"Untitled");
 selector.appendChild(option);
 });
 
@@ -423,7 +479,6 @@ list.textContent="No courses have been added.";
 allCourses.forEach(course=>{
 const card=document.createElement("div");
 card.className="course";
-
 card.innerHTML=`
 <h3>${safe(course.course_code)} - ${safe(course.course_title)}</h3>
 <p>Faculty: ${safe(course.faculty)}</p>
@@ -445,6 +500,136 @@ function selectCourse(id){
 el("existingCourse").value=String(id);
 editSelectedCourse();
 window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* RESEARCH MATERIAL FUNCTIONS */
+
+function resetResearchForm(){
+el("researchForm").reset();
+el("researchPublished").checked=true;
+}
+
+async function saveResearch(event){
+event.preventDefault();
+
+const {data:sessionData}=await db.auth.getSession();
+const user=sessionData.session?.user;
+
+if(!user||user.email.toLowerCase()!==ADMIN_EMAIL){
+alert("Administrator login is required.");
+return;
+}
+
+const title=el("researchTitle").value.trim();
+const category=el("researchCategory").value;
+const file=el("researchPdfFile").files[0];
+let pdfUrl=el("researchPdfUrl").value.trim();
+
+if(!title||!category){
+showStatus("researchStatus","Enter a title and select a category.");
+return;
+}
+
+if(!file&&!pdfUrl){
+showStatus("researchStatus","Upload a PDF or provide a PDF link.");
+return;
+}
+
+el("researchSaveButton").disabled=true;
+showStatus("researchStatus","Uploading research material...");
+
+try{
+
+if(file){
+if(file.type!=="application/pdf"&&
+!file.name.toLowerCase().endsWith(".pdf")){
+throw new Error("Please select a PDF file.");
+}
+
+pdfUrl=await uploadMaterial(file,"research","pdf");
+}
+
+const record={
+title:title,
+category:category,
+faculty:el("researchFaculty").value.trim()||null,
+department:el("researchDepartment").value.trim()||null,
+description:el("researchDescription").value.trim()||null,
+pdf_url:pdfUrl,
+is_published:el("researchPublished").checked
+};
+
+const {error}=await db
+.from("research_materials")
+.insert(record);
+
+if(error)throw error;
+
+showStatus("researchStatus","Research material saved successfully.");
+resetResearchForm();
+await loadResearch();
+
+}catch(error){
+showStatus("researchStatus","Error: "+error.message);
+}
+
+el("researchSaveButton").disabled=false;
+}
+
+async function loadResearch(){
+const list=el("researchList");
+list.textContent="Loading research materials...";
+
+const {data,error}=await db
+.from("research_materials")
+.select("*")
+.order("created_at",{ascending:false});
+
+if(error){
+list.textContent="Could not load research materials: "+error.message;
+return;
+}
+
+if(!data||data.length===0){
+list.textContent="No research materials have been uploaded yet.";
+return;
+}
+
+list.innerHTML="";
+
+data.forEach(item=>{
+const card=document.createElement("div");
+card.className="course";
+
+card.innerHTML=`
+<h3>${safe(item.title)}</h3>
+<p><strong>Category:</strong> ${safe(item.category)}</p>
+<p><strong>Faculty:</strong> ${safe(item.faculty||"Not specified")}</p>
+<p><strong>Department:</strong> ${safe(item.department||"Not specified")}</p>
+<p><strong>Status:</strong> ${item.is_published?"Published":"Not published"}</p>
+<p><a href="${safe(item.pdf_url||"#")}" target="_blank" rel="noopener">Open PDF</a></p>
+<button type="button" class="danger" onclick="deleteResearch('${safe(item.id)}')">Delete</button>
+`;
+
+list.appendChild(card);
+});
+}
+
+async function deleteResearch(id){
+if(!confirm("Delete this research material record?"))return;
+
+const {error}=await db
+.from("research_materials")
+.delete()
+.eq("id",id);
+
+if(error){
+showStatus("researchStatus","Delete failed: "+error.message);
+return;
+}
+
+showStatus("researchStatus","Research material deleted.");
+await loadResearch();
 }
 
 checkSession();
